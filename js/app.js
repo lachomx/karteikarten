@@ -9,6 +9,7 @@ import { schedule, planOf, newCardFields, formatInterval, category, endOfDay, st
 import { SEPARATORS, parseImport, parseTags, fieldToHtml } from './importer.js';
 import { dailyCfg, defaultCfg, saveCfg, runDaily, rateFor, tagFor, planRatesFor, poolLeft, isPoolDeck, isLearnDeck, isPlanDeck, loadPlan, plannedOn, planNoFor } from './daily.js';
 import { icon, esc, sanitize, plainText, isEmptyHtml, menu, prompt, confirm, toast, readImage, openSheet, TEXT_COLORS } from './ui.js';
+import { initPlan, renderPlan, planProgressHtml, planSettingsHtml, bindPlanSettings } from './plan/view.js';
 
 const app = document.getElementById('app');
 const go = (hash) => (location.hash = hash);
@@ -96,10 +97,12 @@ async function newNode(type, parentId) {
 
 async function addMenu(parentId) {
   const v = await menu([
+    ...(parentId ? [] : [{ label: 'Neuer Satz', value: 'quick' }]),
     { label: 'Neues Deck', value: 'deck' },
     { label: 'Neuer Ordner', value: 'folder' },
   ]);
-  if (v) newNode(v, parentId);
+  if (v === 'quick') go('#/quick');
+  else if (v) newNode(v, parentId);
 }
 
 function moveTargets(nodeId) {
@@ -179,13 +182,27 @@ function bindSortChip() {
   }));
 }
 
+// Lern-App: Schritt 1 „Plan“ (Lernplan zum Abhaken), Schritt 2 „Karten“ (Karteikarten wie bisher)
 function tabbar(active) {
   return `<nav class="tabbar">
-    <a href="#/" class="${active === 'home' ? 'active' : ''}">${icon.home}<span>Startseite</span></a>
-    <a href="#/stats" class="${active === 'stats' ? 'active' : ''}">${icon.chart}<span>Statistik</span></a>
-    <a href="#/quick" class="${active === 'quick' ? 'active' : ''}">${icon.pencil}<span>Neuer Satz</span></a>
+    <a href="#/plan" class="${active === 'plan' ? 'active' : ''}">${icon.plan}<span>Plan</span></a>
+    <a href="#/" class="${active === 'home' ? 'active' : ''}">${icon.cards}<span>Karten</span></a>
+    <a href="#/fortschritt" class="${active === 'progress' ? 'active' : ''}">${icon.chart}<span>Fortschritt</span></a>
     <a href="#/settings" class="${active === 'settings' ? 'active' : ''}">${icon.gear}<span>Einstellungen</span></a>
   </nav>`;
+}
+
+/** Umschalter oben in „Fortschritt“: Lernplan oder Karten-Statistik */
+const progressSeg = (which) => `<div class="seg-tabs"><a href="#/fortschritt" class="${which === 'plan' ? 'active' : ''}">Lernplan</a><a href="#/stats" class="${which === 'stats' ? 'active' : ''}">Karten</a></div>`;
+
+function viewProgress() {
+  app.innerHTML = `
+    <header class="topbar"><span></span><h1>Fortschritt</h1><span></span></header>
+    <main class="page with-tabbar">
+      ${progressSeg('plan')}
+      ${planProgressHtml()}
+    </main>
+    ${tabbar('progress')}`;
 }
 
 // ================= Startseite =================
@@ -243,7 +260,7 @@ function viewHome() {
   app.innerHTML = `
     <header class="topbar">
       <button class="streak ${goalReached() ? 'on' : ''}" data-activity title="Aktivität anzeigen">${icon.flame}<b>${streak()}</b></button>
-      <h1>Startseite</h1>
+      <h1>Karten</h1>
       <button class="icon-btn" data-new="folder" aria-label="Neuer Ordner">${icon.folderPlus}</button>
     </header>
     <main class="page with-tabbar">
@@ -1232,8 +1249,9 @@ function viewStats() {
   const seg = (n, cls) => (total ? `<span class="${cls}" style="width:${(n / total) * 100}%"></span>` : '');
 
   app.innerHTML = `
-    <header class="topbar"><span></span><h1>Statistik</h1><span></span></header>
+    <header class="topbar"><span></span><h1>Fortschritt</h1><span></span></header>
     <main class="page with-tabbar stats">
+      ${progressSeg('stats')}
       <section class="stats-row">
         <div><b>${dueToday}</b><small>Heute fällig</small></div>
         <div><b>${pctText(rate7)}</b><small>Treffer 7 Tage</small></div>
@@ -1290,7 +1308,7 @@ function viewStats() {
         </div>
       </section>
     </main>
-    ${tabbar('stats')}`;
+    ${tabbar('progress')}`;
 }
 
 // ================= Sortiermodus =================
@@ -1674,7 +1692,7 @@ function viewQuick() {
   const selected = quickDefaultDeck();
   const hasOwn = decks.some((d) => /eigene sätze/i.test(d.name));
   app.innerHTML = `
-    <header class="topbar"><span></span><h1>Neuer Satz</h1><span></span></header>
+    <header class="topbar"><a class="icon-btn" href="#/" aria-label="Zurück">${icon.back}</a><h1>Neuer Satz</h1><span></span></header>
     <main class="page with-tabbar quick">
       <label class="field-label" for="q-deck">Deck</label>
       <select class="input" id="q-deck" data-deck>
@@ -1693,7 +1711,7 @@ function viewQuick() {
         <div class="card-list">${quickUi.added.slice(-5).reverse().filter((id) => S.cards[id]).map((id) => `
           <a class="card-item" href="#/edit/${id}"><div class="card-text"><div class="card-front">${esc(plainText(S.cards[id].front))}</div><div class="card-back">${esc(plainText(S.cards[id].back)) || '–'}</div></div></a>`).join('')}</div>` : ''}
     </main>
-    ${tabbar('quick')}`;
+    ${tabbar('home')}`;
 
   const deckSel = app.querySelector('[data-deck]');
   const front = app.querySelector('[data-front]');
@@ -1742,6 +1760,8 @@ function viewSettings() {
         <div><b>${streak()}</b><small>Tage in Folge</small></div>
       </section>
 
+      ${planSettingsHtml()}
+
       <h3 class="section-label">Lernalgorithmus</h3>
       <form class="settings" data-settings>
         <label class="set-row"><span>Tagesziel<small>Karten pro Tag, damit der Streak zählt</small></span><input class="input num" type="number" min="1" max="999" name="dailyGoal" value="${st.dailyGoal}" /></label>
@@ -1777,6 +1797,7 @@ function viewSettings() {
     </main>
     ${tabbar('settings')}`;
 
+  bindPlanSettings(app);
   const form = app.querySelector('[data-settings]');
   const parseSteps = (v, fallback) => {
     const arr = v.split(/[\s,;]+/).map(Number).filter((n) => n > 0);
@@ -1938,7 +1959,9 @@ function render() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const [view, id, extra] = parts;
   const route = location.hash;
-  if (view === 'folder') viewFolder(id);
+  if (view === 'plan') renderPlan(parts);
+  else if (view === 'fortschritt') viewProgress();
+  else if (view === 'folder') viewFolder(id);
   else if (view === 'deck') viewDeck(id);
   else if (view === 'add') viewEditor({ deckId: id });
   else if (view === 'edit') viewEditor({ cardId: id, from: extra });
@@ -1962,6 +1985,9 @@ function render() {
 window.addEventListener('hashchange', render);
 
 await load();
+// Die Lern-App startet mit Schritt 1: dem Lernplan
+if (!location.hash || location.hash === '#') history.replaceState(null, '', '#/plan');
+initPlan(app, { tabbar, render: () => render() }).then(() => /^#\/(plan|fortschritt|settings)\b/.test(location.hash) && render());
 render();
 // Änderungen von anderen Geräten anzeigen – aber keine offenen Eingaben (Editor, Import) überschreiben
 const planReady = loadPlan();

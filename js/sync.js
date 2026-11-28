@@ -29,6 +29,9 @@ function setStatus(patch) {
   listeners.forEach((fn) => fn(status));
 }
 export const getStatus = () => ({ ...status, email: user?.email ?? null });
+/** Für den Lernplan-Bereich (plan/sync.js): angemeldeter Nutzer und derselbe Supabase-Client */
+export const currentUser = () => (isTestDb ? null : user);
+export const supabaseClient = () => getClient();
 
 async function getClient() {
   if (client) return client;

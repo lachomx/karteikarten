@@ -1,0 +1,42 @@
+{
+  "name": "Beispiel: Klausur Diagnostik",
+  "start": "2026-11-23",
+  "end": "2027-01-31",
+  "goal": { "date": "2027-02-02", "label": "Klausur" },
+  "phases": [
+    { "from": "2026-11-23", "name": "Grundlagen wiederholen" },
+    { "from": "2026-12-14", "name": "Vertiefen und üben" },
+    { "from": "2027-01-11", "name": "Prüfungsphase" }
+  ],
+  "week": {
+    "mo": [
+      { "cat": "karten", "min": 15, "text": "Karten: Diagnostik", "deck": "Diagnostik" },
+      { "cat": "video", "min": 20, "text": "Erklärvideo: Gütekriterien", "link": "https://www.youtube.com/results?search_query=G%C3%BCtekriterien+Reliabilit%C3%A4t+Validit%C3%A4t" }
+    ],
+    "di": [{ "cat": "lesen", "min": 30, "text": "Folien der letzten Vorlesung durchgehen", "detail": "Unklares markieren" }],
+    "mi": [{ "cat": "karten", "min": 15, "text": "Karten: Diagnostik", "deck": "Diagnostik" }],
+    "do": [{ "cat": "ueben", "min": 25, "text": "Altklausur-Aufgaben" }],
+    "fr": [{ "cat": "karten", "min": 15, "text": "Karten: Diagnostik", "deck": "Diagnostik" }],
+    "sa": [],
+    "so": [{ "cat": "orga", "min": 10, "text": "Woche planen", "optional": true }]
+  },
+  "days": {
+    "2026-11-28": [
+      { "cat": "karten", "min": 15, "text": "Karten: Diagnostik", "deck": "Diagnostik" },
+      { "cat": "video", "min": 15, "text": "YouTube: Klassische Testtheorie", "link": "https://www.youtube.com/results?search_query=klassische+Testtheorie" }
+    ]
+  },
+  "notes": { "2026-11-28": ["Beispielplan, nur im Testmodus sichtbar."] },
+  "milestones": [
+    { "id": "m1", "date": "2026-12-13", "items": ["Alle Grundlagen-Karten einmal gelernt"] },
+    { "id": "m2", "date": "2027-01-31", "items": ["Altklausur unter 90 Minuten"] }
+  ],
+  "tests": [
+    {
+      "id": "t1", "date": "2026-11-28", "title": "Wochentest Diagnostik", "min": 10, "deck": "Diagnostik", "count": 5, "target": 80,
+      "questions": [
+        { "q": "Was misst die Retest-Reliabilität?", "answer": "Stabilität über die Zeit", "options": ["Stabilität über die Zeit", "Innere Konsistenz", "Übereinstimmung zweier Beurteiler", "Inhaltliche Gültigkeit"] }
+      ]
+    }
+  ]
+}

@@ -47,7 +47,13 @@ export async function loadPlan() {
 }
 export const planLoaded = () => !!plan;
 /** Laut Vokabelplan neue Karten eines Decks an einem Tag */
-export const plannedOn = (deckNo, day = dayKey()) => planToday[day]?.[deckNo] ?? 0;
+export function plannedOn(deckNo, day = dayKey()) {
+  if (!dailyCfg()?.pauses?.length) return planToday[day]?.[deckNo] ?? 0;
+  // Mit Pausen: alle Plantage zählen, die auf diesen Tag verschoben wurden
+  let n = 0;
+  for (const [d, counts] of Object.entries(planToday)) if (shiftedDate(d) === day) n += counts[deckNo] ?? 0;
+  return n;
+}
 export const planNoFor = (name) => (plan && plan[deckNo(name)] ? deckNo(name) : null);
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ' };
@@ -60,6 +66,56 @@ export function planKey(html) {
 }
 
 export const dailyCfg = () => S.settings.daily ?? null;
+
+// ---------- Vokabel-Pause (seit 28.11.2026) ----------
+// cfg.pauses: [{ from, to }] – an diesen Tagen (einschließlich) keine neuen Karten, to = null: läuft noch.
+// Der Vokabelplan verschiebt sich um die Pausentage: Nach der Pause geht es dort weiter, wo die Pause begann.
+const addDay = (d, n) => {
+  const t = new Date(d + 'T12:00:00Z');
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+};
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+const pausesOf = (cfg = dailyCfg()) => [...(cfg?.pauses ?? [])].sort((a, b) => a.from.localeCompare(b.from));
+export const NEVER = '9999-12-31';
+/** Laufende oder geplante Pause, die diesen Tag betrifft (oder null) */
+export function pauseOn(day = dayKey(), cfg = dailyCfg()) {
+  return pausesOf(cfg).find((p) => p.from <= day && (p.to == null || day <= p.to)) ?? null;
+}
+/** Offene (noch nicht beendete) Pause, auch wenn sie erst morgen beginnt */
+export const openPause = (cfg = dailyCfg()) => pausesOf(cfg).find((p) => p.to == null) ?? null;
+/** Verschobenes Datum einer laut Vokabelplan geplanten Karte (NEVER, solange die Pause noch läuft) */
+export function shiftedDate(date, cfg = dailyCfg()) {
+  let d = date;
+  for (const p of pausesOf(cfg)) {
+    if (d < p.from) continue;
+    if (p.to == null) return NEVER;
+    d = addDay(d, daysBetween(p.from, p.to) + 1);
+  }
+  return d;
+}
+/**
+ * Pause beginnen (on = true) oder beenden. when: 'today' | 'tomorrow'.
+ * Hat der Agent heute schon Karten geholt, wird der Tag neu zusammengestellt
+ * (Pause ab heute: nicht angefangene neue Karten gehen zurück; Weiter ab heute: die Karten von heute kommen).
+ */
+export function setVocabPause(on, when = 'today', day = dayKey()) {
+  const cfg = dailyCfg() ?? defaultCfg();
+  cfg.pauses = pausesOf(cfg);
+  const open = cfg.pauses.find((p) => p.to == null);
+  if (on) {
+    if (open) return null;
+    cfg.pauses.push({ from: when === 'tomorrow' ? addDay(day, 1) : day, to: null });
+  } else {
+    if (!open) return null;
+    const last = when === 'tomorrow' ? day : addDay(day, -1);
+    if (last < open.from) cfg.pauses = cfg.pauses.filter((p) => p !== open);
+    else open.to = last;
+  }
+  saveCfg(cfg);
+  save();
+  return cfg.enabled && cfg.lastRun === day && when === 'today' ? runDaily({ force: true, day }) : true;
+}
 const active = () => !!dailyCfg()?.enabled;
 export const isPoolDeck = (id) => active() && dailyCfg().sources.some((s) => s.deckId === id);
 export const isLearnDeck = (id) => active() && dailyCfg().learnDeckId === id;
@@ -210,7 +266,7 @@ export function runDaily({ force = false, day = dayKey() } = {}) {
   }
 
   // 3a. Decks mit Vokabelplan: die Karten von heute, dazu verpasste Tage (älteste zuerst) bis zur Höchstzahl
-  const paused = (cfg.pause ?? []).includes(day);
+  const paused = (cfg.pause ?? []).includes(day) || !!pauseOn(day, cfg);
   const planSrc = plan ? cfg.sources.filter((s) => s.plan && plan[s.plan] && S.nodes[s.deckId]) : [];
   if (!paused && planSrc.length) {
     const due = [];
@@ -222,10 +278,11 @@ export function runDaily({ force = false, day = dayKey() } = {}) {
         const key = planKey(c.front);
         known.add(key);
         const p = plan[src.plan].get(key);
-        if (c.deckId === src.deckId && c.state === 'new' && !c.suspended && p && p.date <= day) due.push({ c, src, ...p });
+        // Planungsdatum um Pausen verschoben
+        if (c.deckId === src.deckId && c.state === 'new' && !c.suspended && p && shiftedDate(p.date, cfg) <= day) due.push({ c, src, ...p, date: shiftedDate(p.date, cfg) });
       }
       for (const [key, p] of plan[src.plan]) {
-        if (p.date !== day) continue;
+        if (shiftedDate(p.date, cfg) !== day) continue;
         today++;
         if (!known.has(key)) res.unmatched = (res.unmatched ?? 0) + 1;
       }

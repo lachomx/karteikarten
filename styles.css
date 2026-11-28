@@ -619,3 +619,11 @@ mark {
 .read-list .read-ko { font-size: 19px; }
 .read-list .read-de { font-size: 14px; margin-top: 4px; }
 .read-list [data-say] { position: absolute; top: 10px; right: 8px; }
+
+/* ---------- Lern-App: Umschalter in „Fortschritt“ (Lernplan | Karten) ---------- */
+.seg-tabs { display: flex; background: var(--surface-2); border-radius: 14px; padding: 4px; margin-bottom: 16px; }
+.seg-tabs a { flex: 1; text-align: center; padding: 8px 0; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: 15px; }
+.seg-tabs a.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.settings .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.small-btn { height: 38px; padding: 0 14px; font-size: 15px; border-radius: 12px; }
+.set-row select.input, .set-row input.input:not(.num) { max-width: 55%; }

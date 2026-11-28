@@ -1,0 +1,5 @@
+{
+  "plans": [
+    { "id": "beispiel", "file": "beispiel.json", "test": true }
+  ]
+}
