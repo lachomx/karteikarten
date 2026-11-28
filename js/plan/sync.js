@@ -3,6 +3,7 @@
 // (wie in der früheren Lernplan-App), weitere Pläne als „plan-<id>“. Je Eintrag gewinnt der neuere Stand.
 import { currentUser, supabaseClient, onStatus, getStatus } from '../sync.js';
 import { TEST_MODE } from './core.js';
+import { canSee } from './registry.js';
 
 let plans = [];
 let onChange = () => {};
@@ -46,7 +47,8 @@ export async function syncPlans() {
   running = (async () => {
     const sb = await supabaseClient();
     let changed = false;
-    for (const p of plans) {
+    // Nur Pläne des eigenen Kontos abgleichen (sonst landet ein fremder Stand vom Gerät im Konto)
+    for (const p of plans.filter(canSee)) {
       const row = { kind: 'meta', id: p.store.row };
       const { data, error } = await sb.from('items').select('data').eq('kind', row.kind).eq('id', row.id).maybeSingle();
       if (error) throw error;

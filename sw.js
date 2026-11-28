@@ -1,5 +1,5 @@
 // Offline-Unterstützung: erst Netzwerk, bei fehlender Verbindung aus dem Cache.
-const CACHE = 'karteikarten-v29';
+const CACHE = 'karteikarten-v30';
 const SHELL = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/store.js', 'js/scheduler.js', 'js/ui.js', 'js/importer.js', 'js/sync.js', 'js/audio.js', 'js/daily.js', 'vokabelplan.json', 'manifest.webmanifest', 'icon.svg',
   // Lernplan-Bereich (seit v28)
   'plan.css', 'js/plan/core.js', 'js/plan/dates.js', 'js/plan/csv.js', 'js/plan/chart.js', 'js/plan/ui.js', 'js/plan/generic.js', 'js/plan/registry.js', 'js/plan/sync.js', 'js/plan/view.js',

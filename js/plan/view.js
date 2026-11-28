@@ -3,8 +3,8 @@
 // die Auswertung (logic) und ein paar Bausteine für die Ansicht (chips, testBanner, sections …).
 import { today, addDays, weekday, longDate, MONTHS } from './dates.js';
 import { icon, esc } from './ui.js';
-import { listPlans, activePlan, setActivePlan, loadPlans } from './registry.js';
-import { initPlanSync } from './sync.js';
+import { listPlans, activePlan, setActivePlan, loadPlans, onAccessChange } from './registry.js';
+import { initPlanSync, syncPlans } from './sync.js';
 import { TEST_MODE } from './core.js';
 import { S as KS } from '../store.js';
 import { dailyCfg } from '../daily.js';
@@ -41,12 +41,27 @@ export function initPlan(appEl, { tabbar: tb, render }) {
     initPlanSync(plans, () => isPlanRoute() && rerender());
     return plans;
   });
+  // An-/Abmeldung oder anderes Konto: sichtbare Pläne neu zeichnen und eigene abgleichen
+  onAccessChange(() => {
+    if (!loaded) return;
+    if (isPlanRoute() || /^#\/settings\b/.test(location.hash)) rerender();
+    syncPlans().catch((e) => console.warn('Lernplan-Abgleich fehlgeschlagen', e));
+  });
   app.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
   return ready;
 }
 export const planReady = () => ready;
 const isPlanRoute = () => /^#\/(plan|fortschritt)\b/.test(location.hash) || location.hash === '' || location.hash === '#';
+
+/** Konto ohne eigenen Plan (z. B. ein anderes Konto als Arons) */
+function noPlanHtml() {
+  return `<div class="card empty">
+    <h2>Noch kein Lernplan</h2>
+    <p class="muted">Hier erscheint dein persönlicher Lernplan zum Abhaken, sobald einer für dein Konto angelegt ist.</p>
+    <p><a class="btn" href="#/">Zu den Karten</a></p>
+  </div>`;
+}
 
 // ---------- Router für #/plan/… ----------
 export function renderPlan(parts) {
@@ -55,6 +70,10 @@ export function renderPlan(parts) {
     return;
   }
   const plan = activePlan();
+  if (!plan) {
+    app.innerHTML = `<div class="lp"><div class="page">${noPlanHtml()}</div></div>${tabbar('plan')}`;
+    return;
+  }
   const [, sub, arg] = parts; // ['plan', sub, arg]
   const t = today();
   if (sub === 'test') {
@@ -271,6 +290,7 @@ function viewCalendar(plan, t) {
 export function planProgressHtml() {
   if (!loaded) return '<p class="muted center">Lernplan wird geladen …</p>';
   const plan = activePlan();
+  if (!plan) return `<div class="lp">${noPlanHtml()}</div>`;
   const t = today();
   const ps = plan.store.S;
   return `<div class="lp">
@@ -297,6 +317,7 @@ export function planProgressHtml() {
 export function planSettingsHtml() {
   if (!loaded) return '';
   const plan = activePlan();
+  if (!plan) return '';
   const plans = listPlans();
   return `
     <h3 class="section-label">Lernplan</h3>
@@ -312,6 +333,7 @@ export function planSettingsHtml() {
 export function bindPlanSettings(root) {
   if (!loaded) return;
   const plan = activePlan();
+  if (!plan) return;
   root.querySelector('[data-plan-active]')?.addEventListener('change', (e) => {
     setActivePlan(e.target.value);
     toast('Plan gewechselt');
@@ -356,6 +378,7 @@ export function bindPlanSettings(root) {
 async function pickPlan() {
   const plans = listPlans();
   const cur = activePlan();
+  if (!cur) return;
   const items = plans.map((p) => ({ label: `${p.id === cur.id ? '✓ ' : ''}${p.name}`, value: p.id }));
   const v = await menu(items, plans.length > 1 ? 'Lernplan wählen' : 'Weitere Pläne erstellt Claude für dich');
   if (v && v !== cur.id) {
@@ -368,6 +391,7 @@ function onClick(e) {
   const el = e.target.closest('.lp [data-action]');
   if (!el) return;
   const plan = activePlan();
+  if (!plan) return;
   const st = plan.store;
   const { action, date } = el.dataset;
   if (action === 'toggle') {
