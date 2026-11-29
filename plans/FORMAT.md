@@ -11,6 +11,7 @@ The Korean plan stays in code: `js/plan/ko/plan.js`.
 - `id`: short, stable, lowercase. It names the sync row (`meta` / `plan-<id>`) and the local storage, so never change it once Aron uses the plan.
 - `test: true`: only visible with `?db=test` (for examples and tests).
 - `public: true`: visible for every account. Without it a plan is private: only Aron's account sees and syncs it (see `js/plan/registry.js`).
+- `owners: ["<supabase user id>", …]`: visible only for these accounts instead of Aron's (e.g. a plan for someone else).
 
 ## Plan file
 | Field | Required | Meaning |

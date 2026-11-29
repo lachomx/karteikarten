@@ -1,71 +1,36 @@
 // Alle Lernpläne der App: der Koreanisch-Plan (Code in plan/ko/) und weitere Pläne aus plans/index.json.
 //
-// Datenschutz: Die Pläne sind Arons persönliche Pläne. Sie erscheinen nur im Konto, dem sie gehören.
-// Als Eigentümer gilt das Konto, dessen Zeile „meta / lernplan“ (Stand des Koreanisch-Plans) schon Einträge
-// von vor der Zusammenlegung der Apps hat (OWNER_BEFORE). Neue Konten können das nicht haben, auch wenn sie
-// später selbst etwas abhaken. So steht weder eine E-Mail noch eine Konto-ID im öffentlichen Code.
-// Ohne Anmeldung oder in einem anderen Konto sind diese Pläne unsichtbar und werden nicht abgeglichen.
-// Ein Plan mit „public: true“ in plans/index.json ist für alle Konten sichtbar. Im Testmodus ist alles sichtbar.
+// Datenschutz: Die Pläne sind Arons persönliche Pläne. Sie erscheinen nur in seinem Konto (OWNER_IDS, Supabase-
+// Nutzer-ID; sie ist eine Zufallsnummer ohne E-Mail oder Namen). Ohne Anmeldung oder in einem anderen Konto sind
+// diese Pläne unsichtbar und werden nicht abgeglichen. Ein Plan mit „public: true“ in plans/index.json ist für alle
+// Konten sichtbar, ein Plan mit „owners: [...]“ nur für diese Konten. Im Testmodus ist alles sichtbar.
 import { koreanPlan } from './ko/index.js';
 import { makeGenericPlan } from './generic.js';
 import { TEST_MODE } from './core.js';
-import { currentUser, supabaseClient, onStatus } from '../sync.js';
+import { currentUser, onStatus } from '../sync.js';
 
 const ACTIVE_KEY = TEST_MODE ? 'lernapp-test-plan' : 'lernapp-plan';
-const OWNER_ROW = koreanPlan.store.row; // 'lernplan'
-const OWNER_BEFORE = Date.parse('2026-11-28T13:24:20Z'); // Veröffentlichung der Lern-App
-const ownerKey = (uid) => `lernapp-owner:${uid}`;
-
-/** Hat der Stand einen Eintrag, der älter als die Lern-App ist? */
-function hasOldEntries(data) {
-  const ts = [data?.settings?.t];
-  for (const coll of ['days', 'decks', 'tests', 'milestones']) for (const v of Object.values(data?.[coll] ?? {})) ts.push(v?.t);
-  return ts.some((t) => typeof t === 'number' && t > 0 && t < OWNER_BEFORE);
-}
+const OWNER_IDS = ['39a39f9d-40d1-4a35-8c8e-02e48f7778fb']; // Aron
 const plans = [koreanPlan];
 
-let access = { uid: null, owner: false };
 const listeners = new Set();
 export const onAccessChange = (fn) => listeners.add(fn);
-
-/** Prüft, ob das angemeldete Konto Arons Konto ist (gemerkt pro Nutzer-ID auf dem Gerät). */
-export async function refreshAccess() {
-  const user = currentUser();
-  const uid = user?.id ?? null;
-  let owner = false;
-  if (uid) {
-    try {
-      owner = localStorage.getItem(ownerKey(uid)) === '1';
-    } catch {}
-    if (!owner) {
-      try {
-        const sb = await supabaseClient();
-        const { data, error } = await sb.from('items').select('data').eq('kind', 'meta').eq('id', OWNER_ROW).eq('user_id', uid).maybeSingle();
-        if (error) throw error;
-        owner = hasOldEntries(data?.data);
-        if (owner) localStorage.setItem(ownerKey(uid), '1');
-      } catch (e) {
-        console.warn('Zugriff auf Lernpläne konnte nicht geprüft werden', e);
-      }
-    }
-  }
-  const changed = access.uid !== uid || access.owner !== owner;
-  access = { uid, owner };
-  if (changed) listeners.forEach((fn) => fn());
-  return owner;
-}
-// Bei An- und Abmeldung neu prüfen
-let lastState = null;
-onStatus((st) => {
-  const key = `${st.state}:${currentUser()?.id ?? ''}`;
-  if (key !== lastState && ['idle', 'signedOut'].includes(st.state)) {
-    lastState = key;
-    refreshAccess();
+// Bei An- und Abmeldung oder Kontowechsel neu zeichnen
+let lastUid;
+onStatus(() => {
+  const uid = currentUser()?.id ?? null;
+  if (uid !== lastUid) {
+    lastUid = uid;
+    listeners.forEach((fn) => fn());
   }
 });
 
 /** Darf das aktuelle Konto diesen Plan sehen und abgleichen? */
-export const canSee = (p) => TEST_MODE || p.public || (access.owner && access.uid === currentUser()?.id);
+export function canSee(p) {
+  if (TEST_MODE || p.public) return true;
+  const uid = currentUser()?.id;
+  return !!uid && (p.owners ?? OWNER_IDS).includes(uid);
+}
 
 export async function loadPlans() {
   try {
@@ -76,6 +41,7 @@ export async function loadPlans() {
         const def = await fetch('plans/' + e.file).then((r) => r.json());
         const plan = makeGenericPlan({ id: e.id, ...def });
         plan.public = !!e.public;
+        if (Array.isArray(e.owners)) plan.owners = e.owners;
         plans.push(plan);
       } catch (err) {
         console.warn('Plan konnte nicht geladen werden:', e.file, err);
@@ -84,10 +50,7 @@ export async function loadPlans() {
   } catch (err) {
     console.warn('Planliste konnte nicht geladen werden', err);
   }
-  await Promise.all([
-    refreshAccess(),
-    ...plans.map((p) => p.load().catch((err) => console.error('Plan-Daten fehlen:', p.id, err))),
-  ]);
+  await Promise.all(plans.map((p) => p.load().catch((err) => console.error('Plan-Daten fehlen:', p.id, err))));
   return plans;
 }
 
