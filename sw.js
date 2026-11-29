@@ -1,8 +1,8 @@
 // Offline-Unterstützung: erst Netzwerk, bei fehlender Verbindung aus dem Cache.
-const CACHE = 'karteikarten-v31';
+const CACHE = 'karteikarten-v32';
 const SHELL = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/store.js', 'js/scheduler.js', 'js/ui.js', 'js/importer.js', 'js/sync.js', 'js/audio.js', 'js/daily.js', 'vokabelplan.json', 'manifest.webmanifest', 'icon.svg',
   // Lernplan-Bereich (seit v28)
-  'plan.css', 'js/plan/core.js', 'js/plan/dates.js', 'js/plan/csv.js', 'js/plan/chart.js', 'js/plan/ui.js', 'js/plan/generic.js', 'js/plan/registry.js', 'js/plan/sync.js', 'js/plan/view.js',
+  'plan.css', 'js/plan/core.js', 'js/plan/dates.js', 'js/plan/csv.js', 'js/plan/chart.js', 'js/plan/ui.js', 'js/plan/generic.js', 'js/plan/registry.js', 'js/plan/sync.js', 'js/plan/view.js', 'js/plan/own.js', 'js/plan/own-view.js',
   'js/plan/ko/index.js', 'js/plan/ko/day.js', 'js/plan/ko/plan.js', 'js/plan/ko/store.js', 'js/plan/ko/logic.js', 'js/plan/ko/vocab.js', 'js/plan/ko/test.js', 'plans/index.json',
   'decks/00_Haeufige-Woerter.csv', 'decks/01_Yonsei-Wortschatz.csv', 'decks/02_Grammatik.csv', 'decks/03_Sprechen-Familie.csv', 'decks/04_Sprechen-Freunde.csv',
   'decks/05_Klettern.csv', 'decks/06_Psychologie.csv', 'decks/07_Grundwortschatz.csv'];

@@ -10,6 +10,9 @@ import { S as KS } from '../store.js';
 import { dailyCfg } from '../daily.js';
 import { menu, toast } from '../ui.js';
 import { findDeck } from './generic.js';
+import { renderOwnEditor } from './own-view.js';
+import { deleteOwn } from './own.js';
+import { refreshOwnPlan } from './registry.js';
 
 const CAT = {
   karten: { label: 'Karten', cls: 'cat-karten' },
@@ -58,8 +61,9 @@ const isPlanRoute = () => /^#\/(plan|fortschritt)\b/.test(location.hash) || loca
 function noPlanHtml() {
   return `<div class="card empty">
     <h2>Noch kein Lernplan</h2>
-    <p class="muted">Hier erscheint dein persönlicher Lernplan zum Abhaken, sobald einer für dein Konto angelegt ist.</p>
-    <p><a class="btn" href="#/">Zu den Karten</a></p>
+    <p class="muted">Lass dir von Claude einen persönlichen Lernplan für deine Karten schreiben und füge ihn hier ein. Dann erscheint er hier zum Abhaken.</p>
+    <p><a class="btn primary" href="#/plan/neu">Lernplan mit Claude erstellen</a></p>
+    <p><a class="btn ghost" href="#/">Zu den Karten</a></p>
   </div>`;
 }
 
@@ -67,6 +71,10 @@ function noPlanHtml() {
 export function renderPlan(parts) {
   if (!loaded) {
     app.innerHTML = `<div class="lp"><div class="page"><div class="card empty">Lernplan wird geladen …</div></div></div>${tabbar('plan')}`;
+    return;
+  }
+  if (parts[1] === 'neu') {
+    renderOwnEditor(app, parts[2] ? decodeURIComponent(parts[2]) : null, { tabbar: tabbar('plan') });
     return;
   }
   const plan = activePlan();
@@ -317,14 +325,21 @@ export function planProgressHtml() {
 export function planSettingsHtml() {
   if (!loaded) return '';
   const plan = activePlan();
-  if (!plan) return '';
+  const createRow = `<div class="set-row"><span>Eigener Plan<small>Claude schreibt dir einen Lernplan für deine Karten, du fügst ihn hier ein</small></span>
+        <a class="btn ghost small-btn" href="#/plan/neu">Erstellen</a></div>`;
+  if (!plan) return `
+    <h3 class="section-label">Lernplan</h3>
+    <div class="settings">${createRow}</div>`;
   const plans = listPlans();
   return `
     <h3 class="section-label">Lernplan</h3>
     <div class="settings">
-      <label class="set-row"><span>Aktiver Plan<small>${plans.length > 1 ? 'Welcher Plan unter „Plan“ erscheint' : 'Weitere Pläne (z. B. für Prüfungen) erstellt Claude für dich'}</small></span>
+      <label class="set-row"><span>Aktiver Plan<small>${plans.length > 1 ? 'Welcher Plan unter „Plan“ erscheint' : 'Dein Plan unter „Plan“'}</small></span>
         <select class="input" data-plan-active>${plans.map((p) => `<option value="${esc(p.id)}" ${p.id === plan.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       ${plan.settingsHtml()}
+      ${plan.own ? `<div class="set-row"><span>Plan ändern<small>Mit Claude anpassen, abgehakte Tage bleiben erhalten</small></span>
+        <span class="row-btns"><a class="btn ghost small-btn" href="#/plan/neu/${encodeURIComponent(plan.id)}">Ändern</a><button class="btn small-btn danger" data-plan-delete>Löschen</button></span></div>` : ''}
+      ${createRow}
       <div class="set-row"><span>Sicherung des Plans<small>Abgehakte Tage, Tests und Meilensteine als Datei</small></span>
         <span class="row-btns"><button class="btn ghost small-btn" data-plan-export>Exportieren</button><label class="btn ghost small-btn">Importieren<input type="file" accept="application/json" data-plan-import hidden /></label></span></div>
     </div>`;
@@ -334,6 +349,13 @@ export function bindPlanSettings(root) {
   if (!loaded) return;
   const plan = activePlan();
   if (!plan) return;
+  root.querySelector('[data-plan-delete]')?.addEventListener('click', () => {
+    if (!window.confirm(`Den Plan „${plan.name}“ löschen? Er verschwindet auf allen deinen Geräten.`)) return;
+    deleteOwn(plan.id);
+    refreshOwnPlan(plan.id);
+    toast('Plan gelöscht');
+    rerender();
+  });
   root.querySelector('[data-plan-active]')?.addEventListener('change', (e) => {
     setActivePlan(e.target.value);
     toast('Plan gewechselt');
@@ -380,8 +402,10 @@ async function pickPlan() {
   const cur = activePlan();
   if (!cur) return;
   const items = plans.map((p) => ({ label: `${p.id === cur.id ? '✓ ' : ''}${p.name}`, value: p.id }));
-  const v = await menu(items, plans.length > 1 ? 'Lernplan wählen' : 'Weitere Pläne erstellt Claude für dich');
-  if (v && v !== cur.id) {
+  items.push({ label: '+ Neuer Plan mit Claude', value: '__neu' });
+  const v = await menu(items, 'Lernplan wählen');
+  if (v === '__neu') location.hash = '#/plan/neu';
+  else if (v && v !== cur.id) {
     setActivePlan(v);
     rerender();
   }

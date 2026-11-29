@@ -4,10 +4,12 @@
 // Nutzer-ID; sie ist eine Zufallsnummer ohne E-Mail oder Namen). Ohne Anmeldung oder in einem anderen Konto sind
 // diese Pläne unsichtbar und werden nicht abgeglichen. Ein Plan mit „public: true“ in plans/index.json ist für alle
 // Konten sichtbar, ein Plan mit „owners: [...]“ nur für diese Konten. Im Testmodus ist alles sichtbar.
+// Dazu kommen eigene Pläne, die ein Konto selbst mit Claude erstellt und eingefügt hat (plan/own.js).
 import { koreanPlan } from './ko/index.js';
 import { makeGenericPlan } from './generic.js';
 import { TEST_MODE } from './core.js';
 import { currentUser, onStatus } from '../sync.js';
+import { ownEntries, ownEntry, planFromEntry } from './own.js';
 
 const ACTIVE_KEY = TEST_MODE ? 'lernapp-test-plan' : 'lernapp-plan';
 const OWNER_IDS = ['39a39f9d-40d1-4a35-8c8e-02e48f7778fb']; // Aron
@@ -50,6 +52,7 @@ export async function loadPlans() {
   } catch (err) {
     console.warn('Planliste konnte nicht geladen werden', err);
   }
+  for (const [id, e] of ownEntries()) if (!plans.some((p) => p.id === id)) plans.push(planFromEntry(id, e));
   await Promise.all(plans.map((p) => p.load().catch((err) => console.error('Plan-Daten fehlen:', p.id, err))));
   return plans;
 }
@@ -71,4 +74,24 @@ export function setActivePlan(id) {
   try {
     localStorage.setItem(ACTIVE_KEY, id);
   } catch {}
+}
+
+// ---------- Eigene Pläne hinzufügen, ersetzen, entfernen ----------
+const added = new Set();
+/** fn(plan) läuft, wenn ein Plan neu dazukommt oder ersetzt wird (plan/sync.js hängt sich an seinen Speicher) */
+export const onPlanAdded = (fn) => added.add(fn);
+
+/** Eigenen Plan nach einer Änderung (Import, Abgleich, Löschen) neu aufbauen oder entfernen */
+export function refreshOwnPlan(id) {
+  const i = plans.findIndex((p) => p.id === id);
+  const e = ownEntry(id);
+  if (!e) {
+    if (i >= 0 && plans[i].own) plans.splice(i, 1);
+    return null;
+  }
+  const plan = planFromEntry(id, e);
+  if (i >= 0) plans[i] = plan;
+  else plans.push(plan);
+  added.forEach((fn) => fn(plan));
+  return plan;
 }

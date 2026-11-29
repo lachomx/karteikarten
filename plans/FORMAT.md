@@ -1,5 +1,7 @@
 # Plan file format (for Claude)
 
+The same format is used for **own plans** that a user creates in the app (Plan › „Lernplan mit Claude erstellen“, `#/plan/neu`): the app copies a prompt with this format and the user's decks, the user pastes Claude's JSON answer back, and `js/plan/own.js` checks it (`checkPlan`) and stores it in that account (no file here, no push needed).
+
 Every study plan besides Korean is one JSON file in this folder, listed in `index.json`.
 The app shows it under "Plan" next to the Korean plan (plan switch at the top).
 The Korean plan stays in code: `js/plan/ko/plan.js`.
