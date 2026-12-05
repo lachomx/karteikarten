@@ -276,8 +276,8 @@ function topUp(date, week, wd, morningMin, tasks) {
   return out;
 }
 
-// Shadowing-Aufgaben öffnen ab 07.12.2026 den Text der Woche in der App (Knopf „Üben“, Texte in shadowing.json)
-const SHADOW_FROM = '2026-12-07';
+// Shadowing-Aufgaben öffnen ab 05.12.2026 den Text der Woche in der App (Knopf „Üben“, Texte in shadowing.json)
+const SHADOW_FROM = '2026-12-05';
 const withShadow = (date, tasks) => (date < SHADOW_FROM ? tasks : tasks.map((t) => (/Shadowing/.test(t.text)
   ? { ...t, min: Math.max(t.min, 10), href: '#/shadowing/woche', button: 'Üben', detail: 'Text der Woche: erst Satz für Satz nachsprechen, dann mitsprechen, zuletzt ohne Text.' }
   : t)));

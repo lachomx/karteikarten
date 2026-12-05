@@ -105,6 +105,14 @@ export const koreanPlan = {
           ${body}
           ${deck08}
         </div>
+      </section>
+      <section>
+        <div class="sec-head">${icon.play}<h2>Shadowing</h2><span class="muted">ca. 10 Min.</span></div>
+        <a class="card sh-entry" href="#/shadowing/woche">
+          <span><b>Text der Woche</b><small class="muted">Satz für Satz nachsprechen und mitsprechen, mit Ji Yeongs Stimme</small></span>
+          <span class="btn primary">${icon.play} Üben</span>
+        </a>
+        <p class="muted small"><a href="#/shadowing">Alle 13 Texte ansehen</a></p>
       </section>`;
   },
 
