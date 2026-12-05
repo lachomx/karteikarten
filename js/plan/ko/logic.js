@@ -1,5 +1,5 @@
 // Auswertungen des Koreanisch-Plans: Erledigungsgrad eines Tages, Serie, Wochenwerte.
-import { allTasks, START, weekOf } from './plan.js';
+import { allTasks, START, weekOf, isMonthTestDay, LAST_WEEK } from './plan.js';
 import { getDay } from './day.js';
 import { addDays, weekday } from '../dates.js';
 import { S, store } from './store.js';
@@ -18,8 +18,10 @@ export const weekSunday = (w) => addDays(START, (w - 1) * 7 + 6);
 export function testWeekFor(date) {
   const wd = weekday(date);
   const w = weekOf(date);
-  if (wd === 6 && w >= 1 && w <= 17) return w;
-  if (wd <= 2 && w - 1 >= 1 && w - 1 <= 17) return w - 1;
+  // Bis Februar 2027 jede Woche, nach der Reise nur in Wochen mit Monatstest (letzter Sonntag im Monat)
+  const has = (x) => x >= 1 && (x <= 17 || (x <= LAST_WEEK && isMonthTestDay(addDays(START, (x - 1) * 7 + 6))));
+  if (wd === 6 && has(w)) return w;
+  if (wd <= 2 && has(w - 1)) return w - 1;
   return null;
 }
 

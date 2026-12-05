@@ -1442,7 +1442,7 @@ const READ_COUNT = 10;
 function readAloudCards() {
   const cfg = dailyCfg();
   if (!cfg?.enabled) return [];
-  const speakDecks = new Set(cfg.sources.filter((s) => ['03', '04', '09', '10'].includes(s.plan)).map((s) => s.deckId));
+  const speakDecks = new Set(cfg.sources.filter((s) => ['03', '04', '09', '10', '13'].includes(s.plan)).map((s) => s.deckId));
   if (!speakDecks.size) return [];
   const fromSpeak = (c) => !c.suspended && (speakDecks.has(c.deckId) || speakDecks.has(c.origin));
   const all = Object.values(S.cards).filter(fromSpeak);

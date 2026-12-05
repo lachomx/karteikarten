@@ -1,6 +1,6 @@
 // Koreanisch-Plan als Plan-Modul für den Lernplan-Bereich (siehe plan/view.js für die Schnittstelle).
 import { addDays, diffDays, weekday, longDate, shortDate } from '../dates.js';
-import { START, PLAN_END, TRIP_START, TRIP_END, MILESTONES, weekOf, allTasks, isMonthTestDay, targets } from './plan.js';
+import { START, PLAN_END, TRIP_START, TRIP_END, FOLLOW_END, LAST_WEEK, MILESTONES, weekOf, allTasks, isMonthTestDay, targets } from './plan.js';
 import { getDay } from './day.js';
 import { S, store } from './store.js';
 import { loadDecks, newCardsOn, introducedThrough, finishDate, deckTotal } from './vocab.js';
@@ -32,7 +32,7 @@ export const koreanPlan = {
   id: 'koreanisch',
   name: 'Koreanisch',
   start: START,
-  end: TRIP_END,
+  end: FOLLOW_END,
   store,
   logic: { dayTasks, dayStatus, streakStats },
   load: loadDecks,
@@ -44,28 +44,28 @@ export const koreanPlan = {
   milestones: MILESTONES,
 
   beforeText: () => `Dein Plan startet am ${longDate(START)}.`,
-  afterText: () => '<p><b>Plan abgeschlossen.</b></p><p>Mach einen neuen Einstufungstest und erstelle den Plan für April bis Juni.</p>',
+  afterText: () => '<p><b>Plan abgeschlossen.</b></p><p>Mach einen neuen Einstufungstest und erstelle mit Claude den Plan für 2028.</p>',
   eyebrow: (date, day) => (day.inPlan ? `Woche ${day.week}` : ''),
-  eveningLabel: (date) => (date >= TRIP_START ? 'In Korea' : weekday(date) >= 5 ? 'Wochenende' : 'Abends'),
+  eveningLabel: (date) => (date >= TRIP_START && date <= TRIP_END ? 'In Korea' : weekday(date) >= 5 ? 'Wochenende' : 'Abends'),
 
   chips(date, day, t) {
     const toKorea = diffDays(t, TRIP_START);
     const nextMs = MILESTONES.find((m) => m.date >= date);
     return [
-      `<span class="chip">${day.week <= 17 ? `Woche ${day.week} von 17` : 'Korea'}</span>`,
+      `<span class="chip">${day.week <= 17 ? `Woche ${day.week} von 17` : date <= TRIP_END ? 'Korea' : `Woche ${day.week} von ${LAST_WEEK}`}</span>`,
       toKorea > 0 ? `<span class="chip">${icon.plane}noch ${toKorea} Tage bis Korea</span>` : '',
-      nextMs && date <= PLAN_END ? `<span class="chip">${icon.trophy}Meilenstein in ${diffDays(date, nextMs.date)} Tagen</span>` : '',
+      nextMs && date <= FOLLOW_END ? `<span class="chip">${icon.trophy}Meilenstein in ${diffDays(date, nextMs.date)} Tagen</span>` : '',
     ].join('');
   },
 
   testBanner(date) {
     const tw = testWeekFor(date);
-    if (tw && !S.tests[tw]?.done && date <= addDays(PLAN_END, 3)) {
+    if (tw && !S.tests[tw]?.done && date <= addDays(FOLLOW_END, 3)) {
       const month = isMonthTestDay(addDays(START, (tw - 1) * 7 + 6));
-      return `<a class="banner test" href="#/plan/test/${tw}">${icon.trophy}<div><b>${month ? 'Wochen- und Monatstest' : 'Wochentest'} · Woche ${tw}</b><span>ca. 15 Minuten${weekday(date) !== 6 ? ' · noch bis Mittwoch nachholbar' : ''}</span></div>${icon.chevRight}</a>`;
+      return `<a class="banner test" href="#/plan/test/${tw}">${icon.trophy}<div><b>${tw > 17 ? 'Monatstest' : month ? 'Wochen- und Monatstest' : 'Wochentest'} · Woche ${tw}</b><span>ca. 15 Minuten${weekday(date) !== 6 ? ' · noch bis Mittwoch nachholbar' : ''}</span></div>${icon.chevRight}</a>`;
     }
     if (tw && S.tests[tw]?.done && weekday(date) === 6) {
-      return `<a class="banner done" href="#/plan/test/${tw}">${icon.check}<div><b>Wochentest erledigt</b><span>Ergebnis ansehen</span></div>${icon.chevRight}</a>`;
+      return `<a class="banner done" href="#/plan/test/${tw}">${icon.check}<div><b>${tw > 17 ? 'Monatstest' : 'Wochentest'} erledigt</b><span>Ergebnis ansehen</span></div>${icon.chevRight}</a>`;
     }
     return '';
   },
@@ -81,7 +81,7 @@ export const koreanPlan = {
     if (paused && !groups.length) {
       body = '<p class="muted small">Vokabel-Pause: heute keine neuen Karten.</p>';
     } else if (!groups.length) {
-      body = `<p class="muted small">${getDay(date).holiday ? 'Feiertag: heute keine neuen Karten.' : date >= TRIP_START ? 'In Korea keine neuen Karten, nur Wiederholungen.' : 'Laut Vokabelplan heute keine neuen Karten aus den vorgefertigten Decks.'}</p>`;
+      body = `<p class="muted small">${getDay(date).holiday ? 'Feiertag: heute keine neuen Karten.' : date >= TRIP_START && date <= TRIP_END ? 'In Korea keine neuen Karten, nur Wiederholungen.' : 'Laut Vokabelplan heute keine neuen Karten aus den vorgefertigten Decks.'}</p>`;
     } else {
       body = groups.map((g) => `
         <details class="deck">
@@ -95,7 +95,7 @@ export const koreanPlan = {
           </ol>
         </details>`).join('');
     }
-    const deck08 = !paused && date >= '2026-11-21' && date <= PLAN_END ? `<p class="muted small">Dazu Deck 08 „Eigene Sätze“: ${date >= '2027-01-04' ? 'ca. 8' : '5–8'} pro Tag.</p>` : '';
+    const deck08 = paused ? '' : date >= '2026-11-21' && date <= PLAN_END ? `<p class="muted small">Dazu Deck 08 „Eigene Sätze“: ${date >= '2027-01-04' ? 'ca. 8' : '5–8'} pro Tag.</p>` : date > TRIP_END && date <= FOLLOW_END ? '<p class="muted small">Dazu Deck 08 „Eigene Sätze“ nach Lust, z. B. Sätze aus Gesprächen und Input.</p>' : '';
     return `
       <section>
         <div class="sec-head">${icon.today}<h2>Neue Vokabeln</h2><span class="muted">${total ? total + ' Karten' : ''}</span>${date === today() && !openPause() && !paused ? '<button class="link-btn pause-btn" data-action="vocab-pause-on">Pausieren</button>' : ''}</div>
@@ -115,13 +115,13 @@ export const koreanPlan = {
     if (MILESTONES.some((x) => x.date === d)) marks.push('<i class="mk ms"></i>');
     return marks;
   },
-  calendarLegend: '<span><i class="mk sprechen"></i>Sprechen</span><span><i class="mk test"></i>Wochentest</span><span><i class="mk ms"></i>Meilenstein</span>',
-  calendarStart: (t) => (t < START ? START : t > TRIP_END ? TRIP_END : t),
+  calendarLegend: '<span><i class="mk sprechen"></i>Sprechen</span><span><i class="mk test"></i>Test</span><span><i class="mk ms"></i>Meilenstein</span>',
+  calendarStart: (t) => (t < START ? START : t > FOLLOW_END ? FOLLOW_END : t),
 
   /** Fortschritt: Kartenzahlen laut Vokabelplan und Verlauf der Wochentests */
   progress(t) {
     const weeks = Object.keys(S.tests).map(Number).filter((w) => S.tests[w]?.done).sort((a, b) => a - b);
-    const tg = targets(Math.min(17, Math.max(1, weekOf(t))));
+    const tg = targets(Math.min(LAST_WEEK, Math.max(1, weekOf(t))));
     const series = (key) => weeks.map((w) => ({ x: w, y: S.tests[w][key] })).filter((p) => p.y != null && p.y !== '');
     const charts = [
       { title: 'Vokabeltest: sofort gewusst', key: 'quizPct', unit: '%', target: 80, max: 100 },
@@ -147,7 +147,7 @@ export const koreanPlan = {
         </div>
       </section>
       <section>
-        <div class="sec-head"><h2>Wochentests</h2></div>
+        <div class="sec-head"><h2>Wochen- und Monatstests</h2></div>
         ${weeks.length ? charts.map((c) => `<div class="card chart-card"><b>${c.title}</b>${lineChart(series(c.key), c)}</div>`).join('') : '<div class="card empty">Nach deinem ersten Wochentest siehst du hier deinen Verlauf.</div>'}
         ${weeks.length ? `<div class="card"><table class="tbl"><thead><tr><th>Woche</th><th>Vokabeln</th><th>Video</th><th>Input</th><th>Sprechen</th></tr></thead><tbody>${weeks.map((w) => testResultRows(w)).join('')}</tbody></table></div>` : ''}
       </section>`;

@@ -6,14 +6,18 @@ export const START = '2026-11-02';
 export const PLAN_END = '2027-02-28';
 export const TRIP_START = '2027-03-01';
 export const TRIP_END = '2027-03-31';
+// Seit 05.12.2026: Der Plan geht nach der Reise weiter, bis Ende 2027, in kleinerem Umfang (ca. 40 Minuten am Tag).
+export const FOLLOW_START = '2027-04-01';
+export const FOLLOW_END = '2027-12-31';
 
 // ---------- Decks (Kapitel 6, Stand 02.11.: Schwerpunkt häufige Wörter) ----------
 // rates: ab Datum gilt diese Anzahl neuer Karten pro Tag
 // spread: das ganze Deck gleichmäßig auf jeden Tag vom Start bis zum Plan-Ende verteilen (auch Feiertage)
 // cut: [Datum, n] – ab diesem Datum statt der gleichmäßigen Verteilung feste n Karten pro Tag (16.11.: 10 Karten weniger pro Tag, Trefferquote < 80 %)
+// later: [Datum, n] – nach der Reise (ab FOLLOW_START) n Karten pro Tag. Während der Reise (März 2027) gibt es nie neue Karten.
 export const DECKS = [
-  { id: '00', file: '00_Haeufige-Woerter.csv', name: 'Häufige Wörter', dir: 'KO → DE', type: 'vocab', spread: true, cut: ['2026-11-17', 10] },
-  { id: '01', file: '01_Yonsei-Wortschatz.csv', name: 'Yonsei-Wortschatz', dir: 'KO → DE', type: 'vocab', spread: true, cut: ['2026-11-17', 3] },
+  { id: '00', file: '00_Haeufige-Woerter.csv', name: 'Häufige Wörter', dir: 'KO → DE', type: 'vocab', spread: true, cut: ['2026-11-17', 10], later: [FOLLOW_START, 4] },
+  { id: '01', file: '01_Yonsei-Wortschatz.csv', name: 'Yonsei-Wortschatz', dir: 'KO → DE', type: 'vocab', spread: true, cut: ['2026-11-17', 3], later: [FOLLOW_START, 3] },
   { id: '02', file: '02_Grammatik.csv', name: 'Grammatik', dir: 'Muster + Satz', type: 'grammar', rates: [['2026-11-02', 2]] },
   { id: '03', file: '03_Sprechen-Familie.csv', name: 'Sprechen Familie', dir: 'DE → KO', type: 'speak', rates: [['2026-11-02', 4]] },
   { id: '07', file: '07_Grundwortschatz.csv', name: 'Grundwortschatz', dir: 'KO → DE', type: 'vocab', rates: [['2026-11-16', 5]] },
@@ -25,10 +29,16 @@ export const DECKS = [
   { id: '12', file: '12_Gespraechsreaktionen.csv', name: 'Gesprächsreaktionen', dir: 'KO → DE', type: 'vocab', rates: [['2026-12-21', 1]] },
   { id: '11', file: '11_Grammatik-2.csv', name: 'Grammatik 2', dir: 'Muster + Satz', type: 'grammar', rates: [['2026-12-30', 1]] },
   { id: '10', file: '10_Sprechen-Unterwegs.csv', name: 'Sprechen: Unterwegs in Korea', dir: 'DE → KO', type: 'speak', rates: [['2027-01-11', 2]] },
+  // Nach der Reise (April–Dezember 2027), seit 05.12.2026: je 1–2 pro Tag, nacheinander
+  { id: '13', file: '13_Sprechen-Meinung.csv', name: 'Sprechen: Meinung und Erzählen', dir: 'DE → KO', type: 'speak', rates: [['2027-04-01', 2]] },
+  { id: '15', file: '15_Gefuehle-Beziehungen.csv', name: 'Gefühle und Beziehungen', dir: 'KO → DE', type: 'vocab', rates: [['2027-05-05', 1]] },
+  { id: '17', file: '17_Redewendungen.csv', name: 'Redewendungen', dir: 'KO → DE', type: 'vocab', rates: [['2027-06-09', 1]] },
+  { id: '14', file: '14_Forschung-Beruf.csv', name: 'Forschung und Beruf', dir: 'KO → DE', type: 'vocab', rates: [['2027-08-06', 1]] },
+  { id: '16', file: '16_Grammatik-3.csv', name: 'Grammatik 3', dir: 'Muster + Satz', type: 'grammar', rates: [['2027-09-13', 1]] },
 ];
 
 /** Feiertage: Abends nur Karten, kein festes Input-Programm (neue Karten gibt es trotzdem) */
-export const HOLIDAYS = new Set(['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-31', '2027-01-01']);
+export const HOLIDAYS = new Set(['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-31', '2027-01-01', '2027-12-24', '2027-12-25', '2027-12-26', '2027-12-31']);
 
 // ---------- Meilensteine (Kapitel 3) ----------
 // Wortzahlen seit 16.11.: rund 500 sichere Wörter (Einstufung) + bis dahin eingeführte Vokabelkarten laut vokabelplan.json
@@ -37,10 +47,15 @@ export const MILESTONES = [
   { id: 'm2', date: '2026-12-27', words: 1650, items: ['ca. 1.650 Wörter, Grundwortschatz-Deck durch', 'ein Webtoon-Band gelesen', '10 Minuten über deinen Tag ohne Deutsch'] },
   { id: 'm3', date: '2027-01-31', words: 2100, items: ['ca. 2.100 Wörter', 'vertraute Serie mit koreanischen Untertiteln verstanden', 'erstes Videotelefonat mit den Schwiegereltern auf Koreanisch'] },
   { id: 'm4', date: '2027-02-28', words: 2450, items: ['ca. 2.450 Wörter', 'Kletter-Vlog ohne Untertitel zu 75 % verstanden', '20 Minuten Gespräch mit deiner Freundin'] },
+  // Nach der Reise (seit 05.12.2026): gleiche Formel, rund 500 sichere Wörter + eingeführte Vokabelkarten
+  { id: 'm5', date: '2027-06-30', words: 3200, items: ['ca. 3.200 Wörter, Deck 00 „Häufige Wörter“ fast durch', '5 Minuten frei über deine Forschung erzählen', 'Eine Folge einer vertrauten Serie mit koreanischen Untertiteln ohne Pause verstanden'] },
+  { id: 'm6', date: '2027-09-30', words: 3550, items: ['ca. 3.550 Wörter', '30 Minuten Videotelefonat mit den Eltern ohne Hilfe', 'Ein kurzes Buch oder einen Webtoon-Band ganz gelesen'] },
+  { id: 'm7', date: '2027-12-19', words: 3650, items: ['ca. 3.650 Wörter, alle Plan-Decks eingeführt', 'Optional: TOPIK-II-Probetest (Ziel Stufe 3–4)', 'Jahresrückblick: Aufnahmen von Februar, Juni und Dezember verglichen'] },
 ];
 
 // ---------- Zielwerte für die Wochenkennzahlen (Kapitel 10) ----------
 export function targets(week) {
+  if (week > 21) return { newCards: 50, hitRate: 85, inputHours: 3, speakMin: 45, quiz: 80 }; // ab April 2027 (Monatstest)
   const month = week <= 4 ? 'nov' : week <= 9 ? 'dez' : 'janfeb';
   return {
     newCards: week <= 2 ? 250 : week <= 7 ? 150 : 100, // seit 16.11. an den kleineren Vokabelplan angepasst
@@ -170,9 +185,21 @@ const FEB = [
   [K(15), WOCHENTEST],
 ];
 
+// ---------- Nach der Reise: April bis Dezember 2027 (ca. 40 Minuten am Tag) ----------
+const CLAUDE = (min = 15) => ({ cat: 'sprechen', min, text: 'Gespräch mit Claude (Sprachfunktion)', link: 'https://claude.ai/new', detail: 'Auf Koreanisch über deinen Tag, deine Forschung oder ein Thema aus deinem Input. Fehler am Ende sammeln lassen.' });
+const NACH = [
+  [K(10), I(15, 'Input intensiv', L.youtube, 'Ein kurzer Ausschnitt mit Language Reactor, Satz für Satz'), SAETZE],
+  [K(10), GESPR(), SHADOW],
+  [K(10), I(20, 'Lesen: Webtoon oder Buch', L.yumi, 'Ca. 5 Seiten, unbekannte Wörter nur markieren')],
+  [K(10), CLAUDE(15)],
+  [K(10), EXTENSIV],
+  [IMPORT08, K(10), opt(I(45, 'Eine Folge mit koreanischen Untertiteln'))],
+  [K(10), S(10, 'Wochenrückblick', '2 Minuten auf Koreanisch über deine Woche erzählen und aufnehmen')],
+];
+
 // ---------- Morgens (Kapitel 2) ----------
 function morning(date, week) {
-  if (date >= TRIP_START) return { trip: [K(15, 'Wiederholungen', 'Damit nichts liegen bleibt. Keine neuen Karten.')] };
+  if (date >= TRIP_START && date <= TRIP_END) return { trip: [K(15, 'Wiederholungen', 'Damit nichts liegen bleibt. Keine neuen Karten.')] };
   const walk = week >= 3
     ? [I(15, 'Podcast oder Hörbuch', L.ttmik, 'Folgen am Vorabend herunterladen'), S(5, 'Selbstgespräch auf Koreanisch', '„오늘은 … 할 거예요“ – laut oder leise')]
     : [I(20, 'Podcast oder Hörbuch', L.ttmik, 'Folgen am Vorabend herunterladen')];
@@ -186,11 +213,17 @@ function morning(date, week) {
 export function weekOf(date) {
   return Math.floor(diffDays(START, date) / 7) + 1;
 }
+export const LAST_WEEK = weekOf(FOLLOW_END);
 
 export function phaseOf(date) {
   const w = weekOf(date);
   if (date < START) return { name: 'Vor dem Start', short: 'Vorbereitung' };
-  if (date > TRIP_END) return { name: 'Plan abgeschlossen', short: 'Fertig' };
+  if (date > FOLLOW_END) return { name: 'Plan abgeschlossen', short: 'Fertig' };
+  if (date > TRIP_END) {
+    if (date < '2027-07-01') return { name: 'Nach Korea · Festigen', short: 'Festigen' };
+    if (date < '2027-10-01') return { name: 'Sommer · Ausbauen', short: 'Ausbauen' };
+    return { name: 'Herbst · Frei sprechen', short: 'Frei sprechen' };
+  }
   if (date >= TRIP_START) return { name: 'März · In Korea', short: 'Korea' };
   const names = { 1: 'Start und Reaktivieren', 2: 'Rhythmus finden', 3: 'Neue Wörter, Sentence Mining startet', 4: 'Alles läuft zusammen' };
   if (w <= 4) return { name: `November · ${names[w]}`, short: 'November' };
@@ -201,13 +234,13 @@ export function phaseOf(date) {
 
 /** Letzter Sonntag des Monats → Monatstest */
 export function isMonthTestDay(date) {
-  return weekday(date) === 6 && addDays(date, 7).slice(5, 7) !== date.slice(5, 7) && date >= START && date <= PLAN_END;
+  return weekday(date) === 6 && addDays(date, 7).slice(5, 7) !== date.slice(5, 7) && date >= START && (date <= PLAN_END || (date >= FOLLOW_START && date <= FOLLOW_END));
 }
 
 // Aktiver Abruf (Deutsch → Koreanisch) kostet mit der Zeit mehr Kartenzeit; sie geht vom längsten Input-Block ab.
 const ACTIVE_HINT = ' Karten mit #aktiv: den Satz laut auf Koreanisch sagen, dann aufdecken.';
 function shiftToCards(date, tasks) {
-  const extra = date >= '2027-01-04' ? 10 : date >= '2026-12-01' ? 5 : 0;
+  const extra = date > PLAN_END ? 0 : date >= '2027-01-04' ? 10 : date >= '2026-12-01' ? 5 : 0;
   const card = tasks.find((t) => t.cat === 'karten');
   if (!card) return tasks;
   if (date >= '2026-11-10') card.detail = (card.detail ?? '') + ACTIVE_HINT;
@@ -221,10 +254,12 @@ function shiftToCards(date, tasks) {
 
 // Ziel: ca. 60 Minuten pro Tag bis zur Reise. Fehlt Zeit (vor allem am Wochenende), kommt passender Zusatz dazu.
 const DAILY_TARGET = 60;
+const FOLLOW_TARGET = 40; // nach der Reise
 function topUp(date, week, wd, morningMin, tasks) {
-  if (date >= TRIP_START) return tasks;
+  if (date >= TRIP_START && date <= TRIP_END) return tasks;
+  const target = date > TRIP_END ? FOLLOW_TARGET : DAILY_TARGET;
   const have = morningMin + tasks.filter((t) => !t.optional).reduce((n, t) => n + t.min, 0);
-  let gap = Math.round((DAILY_TARGET - have) / 5) * 5;
+  let gap = Math.round((target - have) / 5) * 5;
   if (gap < 10) return tasks;
   // Eine freiwillige Folge zählt dann fest mit (bei Bedarf gekürzt)
   const out = tasks.map((t) => {
@@ -234,7 +269,7 @@ function topUp(date, week, wd, morningMin, tasks) {
     return { ...t, min, optional: false };
   });
   if (gap >= 20) {
-    out.push(S(10, week >= 14 ? 'Rollenspiel oder freies Erzählen' : 'Selbstgespräch oder Shadowing', week >= 14 ? 'Eine Situation aus Korea durchspielen (Taxi, Restaurant, bei den Eltern)' : '1–2 Minuten aus deinem Input nachsprechen oder laut über deinen Tag erzählen'));
+    out.push(S(10, week >= 14 && date <= PLAN_END ? 'Rollenspiel oder freies Erzählen' : 'Selbstgespräch oder Shadowing', week >= 14 && date <= PLAN_END ? 'Eine Situation aus Korea durchspielen (Taxi, Restaurant, bei den Eltern)' : '1–2 Minuten aus deinem Input nachsprechen oder laut über deinen Tag erzählen'));
     gap -= 10;
   }
   if (gap >= 10) out.push(I(gap, wd >= 5 || HOLIDAYS.has(date) ? 'Extensiver Input nach Lust' : 'Zusätzlicher Input', L.youtube, 'Serie, Webtoon, Kletter-Vlog oder YouTube – entspannt, nichts nachschlagen'));
@@ -246,7 +281,7 @@ const withIds = (date, slot, tasks) => tasks.filter(Boolean).map((t, i) => ({ ..
 export function getDay(date) {
   const week = weekOf(date);
   const wd = weekday(date);
-  const day = { date, week, phase: phaseOf(date), wd, morning: null, evening: [], notes: [], holiday: HOLIDAYS.has(date), inPlan: date >= START && date <= TRIP_END };
+  const day = { date, week, phase: phaseOf(date), wd, morning: null, evening: [], notes: [], holiday: HOLIDAYS.has(date), inPlan: date >= START && date <= FOLLOW_END };
   if (!day.inPlan) return day;
 
   if (day.holiday) {
@@ -255,13 +290,16 @@ export function getDay(date) {
     return day;
   }
 
-  if (wd < 5 || date >= TRIP_START) {
+  if (wd < 5 || (date >= TRIP_START && date <= TRIP_END)) {
     const m = morning(date, week);
     day.morning = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, withIds(date, 'm-' + k, useChannels(date, v))]));
   }
 
   let tasks;
-  if (date >= TRIP_START) {
+  if (date > TRIP_END) {
+    tasks = [...NACH[wd]];
+    if (wd === 6 && isMonthTestDay(date)) tasks.push({ ...WOCHENTEST, text: 'Monatstest und Tracker', detail: 'Vokabeln, Sätze, Grammatik, Referenzvideo, Kennzahlen. Dazu 2 Minuten über deinen Monat aufnehmen.' });
+  } else if (date >= TRIP_START) {
     tasks = [Z(10, '5 Sätze notieren, die du heute gehört oder gebraucht hast', 'Nach der Reise importieren'), S(0, 'Bestellungen, Fragen und Smalltalk selbst übernehmen', 'Deine Freundin springt nur ein, wenn du festhängst.')];
     if (wd === 5) tasks.push(opt(S(0, 'Eine Boulderhalle besuchen', 'Auf Naver Map nach „클라이밍“ oder „볼더링“ suchen')));
   } else if (WEEKS_1_4[date]) {
@@ -286,6 +324,10 @@ export function getDay(date) {
     '2027-02-07': [S(15, 'Videotelefonat mit den Eltern')],
     '2027-02-27': [O(10, 'Videotelefonat vorbereiten')],
     '2027-02-28': [S(15, 'Videotelefonat mit den Eltern'), O(15, 'Abschlusstest: Aufnahmen von November, Dezember und Februar vergleichen')],
+    '2027-04-03': [O(20, 'Sätze aus Korea importieren', 'Deine Notizen aus dem März als „Satz;Bedeutung“ in Deck 08, Umkehren aus')],
+    '2027-04-04': [O(10, 'Rückblick Korea: Was hat geklappt, was fehlte?', 'Drei Situationen notieren, in denen dir Wörter fehlten – daraus werden eigene Sätze')],
+    '2027-06-27': [O(10, 'Halbzeit 2027: Einstufung wiederholen', 'Gleiches Vorgehen wie im November 2026: welche Wortbänder sitzen?')],
+    '2027-12-19': [O(15, 'Jahresrückblick: Aufnahmen von Februar, Juni und Dezember vergleichen', 'Danach entscheiden, wie es 2028 weitergeht')],
   }[date];
   if (extra) tasks.push(...extra);
 
@@ -296,13 +338,14 @@ export function getDay(date) {
   // Februar: Sprech-Decks noch einmal komplett laut durchgehen (je Woche ein Samstag)
   if (week >= 14 && week <= 17 && wd === 5) tasks.push(O(15, 'Deck 03 oder 04 komplett laut durchgehen', 'Abwechselnd: Familie und Freunde; Reise- und Arztwortschatz aus Deck 01 auffrischen'));
 
-  if (isMonthTestDay(date)) {
+  if (isMonthTestDay(date) && date <= PLAN_END) {
     const t = tasks.find((x) => x.isTest);
     if (t) Object.assign(t, { text: 'Wochen- und Monatstest', detail: 'Zusätzlich: unbekanntes Video und 2 Minuten über deine Woche aufnehmen' });
   }
 
   const morningMin = day.morning ? (day.morning.bus ?? day.morning.trip ?? []).reduce((n, t) => n + t.min, 0) : 0;
   day.evening = withIds(date, 'e', useChannels(date, topUp(date, week, wd, morningMin, date < TRIP_START ? shiftToCards(date, tasks) : tasks)));
+  if (date > TRIP_END && date <= '2027-04-30') day.notes.push('April: Neue Karten wieder mit kleinerem Tempo. Was dir in Korea gefehlt hat, kommt als eigene Sätze in Deck 08.');
 
   // Hinweise
   if (week >= 10 && week <= 13 && date <= PLAN_END) day.notes.push('Januar: Hauptquelle für neue Karten ist Deck 08 mit ca. 8 eigenen Sätzen pro Tag.');
@@ -317,4 +360,4 @@ export function allTasks(day, morningVariant) {
   return [...(m ?? []), ...day.evening];
 }
 
-export const planDays = () => range(START, TRIP_END);
+export const planDays = () => range(START, FOLLOW_END);

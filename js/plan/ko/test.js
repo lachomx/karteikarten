@@ -1,6 +1,6 @@
 // Wochentest (Kapitel 10 des Plans, erweitert): Vokabeln, Sätze DE → KO, Grammatik/Höflichkeit,
 // Referenzvideo und Wochenkennzahlen. Ergebnis wird je Woche gespeichert.
-import { DECKS, targets, isMonthTestDay } from './plan.js';
+import { DECKS, targets, isMonthTestDay, LAST_WEEK } from './plan.js';
 import { S, setTest, updateSettings } from './store.js';
 import { deckCards, introducedBefore, introducedThrough, boldPart } from './vocab.js';
 import { weekMonday, weekSunday, weekSuggestions } from './logic.js';
@@ -65,7 +65,7 @@ const STEPS = ['vocab', 'speak', 'mc', 'video', 'metrics'];
 const STEP_LABEL = { vocab: 'Vokabeln', speak: 'Sätze', mc: 'Grammatik', video: 'Video', metrics: 'Kennzahlen' };
 
 export function renderTest(app, week, { tabbar }) {
-  if (!week || week < 1 || week > 17) {
+  if (!week || week < 1 || week > LAST_WEEK) {
     location.hash = '#/plan';
     return;
   }

@@ -1,7 +1,7 @@
 // Tag des Koreanisch-Plans mit Vokabel-Pause (seit 28.11.2026).
 // plan.js bleibt frei von App-Abhängigkeiten (die Node-Skripte in Koreanisch/tools lesen es);
 // die Pause steht in den Einstellungen des Tagesplan-Agenten (settings.daily.pauses) und wird hier eingerechnet.
-import { getDay as baseDay, TRIP_START } from './plan.js';
+import { getDay as baseDay, TRIP_START, TRIP_END } from './plan.js';
 import { pauseOn } from '../../daily.js';
 
 export const CLAUDE_TALK = {
@@ -32,6 +32,6 @@ function withPause(day) {
 
 export function getDay(date) {
   const day = baseDay(date);
-  if (!day.inPlan || date >= TRIP_START || !pauseOn(date)) return day;
+  if (!day.inPlan || (date >= TRIP_START && date <= TRIP_END) || !pauseOn(date)) return day;
   return withPause(day);
 }
