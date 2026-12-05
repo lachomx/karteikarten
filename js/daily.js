@@ -18,6 +18,10 @@ const PLAN_RATES = {
   '06': [['2026-12-14', 3]],
   '07': [['2026-11-16', 10]],
   '08': [['2026-11-21', 8]],
+  '09': [['2026-12-21', 2]],
+  '10': [['2027-01-11', 2]],
+  '11': [['2026-12-30', 1]],
+  '12': [['2026-12-21', 1]],
 };
 
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -223,6 +227,26 @@ function addActiveCards(cfg) {
 }
 
 /**
+ * Neue Plan-Decks im Ordner der Vorrats-Decks (z. B. „9. Sprechen: Bei der Familie“, seit 05.12.2026) als Quelle aufnehmen,
+ * sobald sie im Vokabelplan stehen. So muss niemand sie in den Einstellungen von Hand anhaken.
+ */
+function addPlanSources(cfg) {
+  if (!plan) return 0;
+  const parents = new Set(cfg.sources.filter((s) => s.plan).map((s) => S.nodes[s.deckId]?.parentId).filter(Boolean));
+  let added = 0;
+  for (const pid of parents) {
+    for (const d of children(pid)) {
+      if (d.type !== 'deck' || cfg.sources.some((s) => s.deckId === d.id)) continue;
+      const no = planNoFor(d.name);
+      if (!no || cfg.sources.some((s) => s.plan === no)) continue;
+      cfg.sources.push({ deckId: d.id, tag: tagFor(d.name), plan: no, rates: planRatesFor(d.name) });
+      added++;
+    }
+  }
+  return added;
+}
+
+/**
  * Tageswechsel ausführen. Läuft einmal pro Tag; mit force wird der heutige Tag neu zusammengestellt
  * (schon gelernte Karten bleiben dabei erhalten und kommen ins Wiederholen-Deck).
  * Gibt das Ergebnis zurück oder null, wenn nichts zu tun war.
@@ -234,6 +258,7 @@ export function runDaily({ force = false, day = dayKey() } = {}) {
   if (cfg.sources.some((s) => s.plan) && !plan) return null;
   if (cfg.sources.length && !cfg.sources.some((s) => S.nodes[s.deckId])) return null;
   const merged = ensureDecks(cfg);
+  if (addPlanSources(cfg)) saveCfg(cfg);
   // Heute schon gelaufen: nur neu zusammenstellen, wenn doppelte Ordner zusammengeführt wurden oder der Lauf von einer fehlerhaften Version stammt
   const redo = cfg.lastRun === day && (merged > 0 || (cfg.version ?? 1) < AGENT_VERSION);
   if (cfg.lastRun >= day && !force && !redo) { // >=: auch bei falsch gestellter Uhr nicht rückwärts umstellen

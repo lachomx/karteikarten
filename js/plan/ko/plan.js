@@ -20,6 +20,11 @@ export const DECKS = [
   { id: '04', file: '04_Sprechen-Freunde.csv', name: 'Sprechen Freunde', dir: 'DE → KO', type: 'speak', rates: [['2026-11-16', 3]] },
   { id: '05', file: '05_Klettern.csv', name: 'Klettern', dir: 'KO → DE', type: 'vocab', rates: [['2026-12-07', 3]] },
   { id: '06', file: '06_Psychologie.csv', name: 'Psychologie', dir: 'KO → DE', type: 'vocab', rates: [['2026-12-14', 3]] },
+  // Seit 05.12.2026 angehängt: setzen ein, wenn 05–07 durch sind (Sprechen für die Reise, Grammatik Yonsei 3–4, Reaktionen)
+  { id: '09', file: '09_Sprechen-Familie-2.csv', name: 'Sprechen: Bei der Familie', dir: 'DE → KO', type: 'speak', rates: [['2026-12-21', 2]] },
+  { id: '12', file: '12_Gespraechsreaktionen.csv', name: 'Gesprächsreaktionen', dir: 'KO → DE', type: 'vocab', rates: [['2026-12-21', 1]] },
+  { id: '11', file: '11_Grammatik-2.csv', name: 'Grammatik 2', dir: 'Muster + Satz', type: 'grammar', rates: [['2026-12-30', 1]] },
+  { id: '10', file: '10_Sprechen-Unterwegs.csv', name: 'Sprechen: Unterwegs in Korea', dir: 'DE → KO', type: 'speak', rates: [['2027-01-11', 2]] },
 ];
 
 /** Feiertage: Abends nur Karten, kein festes Input-Programm (neue Karten gibt es trotzdem) */
