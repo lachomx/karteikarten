@@ -1,5 +1,5 @@
 // Audio: eigene Aufnahmen pro Karte, fertige Aussprache-Dateien und Sprachausgabe über die Web Speech API (ko-KR).
-// Reihenfolge: eigene Aufnahme → ElevenLabs-Datei (Stimme „Ji Yeong“) → Aussprache-Datei (Stimme „Yuna“) → Sprachausgabe.
+// Reihenfolge: eigene Aufnahme → ElevenLabs-Datei (Stimme „Ji Yeong“) → Freundin-Stimme (Voicebox) → Aussprache-Datei (Stimme „Yuna“) → Sprachausgabe.
 // Die Dateien laufen als normales Audio und funktionieren daher auch auf dem iPhone zuverlässig.
 import { getAudio } from './store.js';
 import { planKey } from './daily.js';
@@ -8,8 +8,11 @@ import { planKey } from './daily.js';
 const AUDIO_BASE = 'https://lachomx.github.io/lernplan/audio/';
 // ElevenLabs-Dateien (Stimme „Ji Yeong“, erzeugt mit Koreanisch/tools/elevenlabs.py) haben Vorrang vor Yuna
 const EL_BASE = 'https://lachomx.github.io/lernplan/audio-el/';
+// Neue Karten seit 05.12.2026: geklonte Stimme von Arons Freundin (Koreanisch/tools/freundin.py), vor Yuna
+const FR_BASE = 'https://lachomx.github.io/lernplan/audio-fr/';
 let audioIndex = new Set();
 let elIndex = new Set();
+let frIndex = new Set();
 const loadIndex = (base, set) =>
   fetch(base + 'index.json')
     .then((r) => (r.ok ? r.json() : []))
@@ -17,6 +20,7 @@ const loadIndex = (base, set) =>
     .catch(() => {});
 loadIndex(AUDIO_BASE, (s) => (audioIndex = s));
 loadIndex(EL_BASE, (s) => (elIndex = s));
+loadIndex(FR_BASE, (s) => (frIndex = s));
 export const audioFileCount = () => audioIndex.size;
 export const elFileCount = () => elIndex.size;
 
@@ -35,6 +39,8 @@ const fileUrl = (card) => {
   const keys = [card.front, card.back].map((side) => audioKey(planKey(side)));
   const el = keys.find((key) => elIndex.has(key));
   if (el) return EL_BASE + el + '.mp3';
+  const fr = keys.find((key) => frIndex.has(key));
+  if (fr) return FR_BASE + fr + '.mp3';
   const k = keys.find((key) => audioIndex.has(key));
   return k ? AUDIO_BASE + k + '.m4a' : null;
 };
