@@ -207,7 +207,8 @@ function taskRow(plan, date, t) {
   let right = '';
   if (t.isTest) right = `<a class="mini-btn" href="${plan.testHref(t, date)}">Start</a>`;
   else {
-    if (inApp) right += `<a class="icon-btn small accent" href="${esc(inApp)}" aria-label="In der App öffnen">${t.cat === 'karten' || t.deck ? icon.cards : icon.play}</a>`;
+    if (inApp && t.button) right += `<a class="mini-btn" href="${esc(inApp)}">${esc(t.button)}</a>`;
+    else if (inApp) right += `<a class="icon-btn small accent" href="${esc(inApp)}" aria-label="In der App öffnen">${t.cat === 'karten' || t.deck ? icon.cards : icon.play}</a>`;
     if (ext) right += `<a class="icon-btn small ${isYt ? 'yt' : ''}" href="${esc(ext)}" target="_blank" rel="noopener" aria-label="${isYt ? 'Auf YouTube öffnen' : 'Öffnen'}">${isYt ? icon.play : icon.link}</a>`;
   }
   return `

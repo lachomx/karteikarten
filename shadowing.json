@@ -1,0 +1,469 @@
+{
+ "version": 1,
+ "start": "2026-12-07",
+ "audioBase": "https://lachomx.github.io/lernplan/shadowing/",
+ "texts": [
+  {
+   "id": "mein-tag",
+   "title": "Mein Tag",
+   "topic": "Alltag",
+   "register": "höflich (-아/어요)",
+   "focus": "Gleichmäßiges Tempo, Zeitangaben deutlich",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "저는 보통 아침 일곱 시쯤 일어나요.",
+     "de": "Normalerweise stehe ich gegen sieben Uhr auf."
+    },
+    {
+     "ko": "일어나자마자 커피를 한 잔 마시고 간단하게 아침을 먹어요.",
+     "de": "Gleich nach dem Aufstehen trinke ich einen Kaffee und frühstücke kurz."
+    },
+    {
+     "ko": "버스를 타고 학교에 가는 동안 휴대폰으로 단어를 외워요.",
+     "de": "Während ich mit dem Bus zur Uni fahre, lerne ich am Handy Vokabeln."
+    },
+    {
+     "ko": "오전에는 연구실에서 일하고, 점심은 동료들이랑 같이 먹어요.",
+     "de": "Vormittags arbeite ich im Labor, mittags esse ich mit Kollegen."
+    },
+    {
+     "ko": "오후에는 수업을 듣거나 논문을 써요.",
+     "de": "Nachmittags habe ich Seminare oder schreibe an meiner Arbeit."
+    },
+    {
+     "ko": "저녁에는 일주일에 두세 번 클라이밍장에 가요.",
+     "de": "Abends gehe ich zwei-, dreimal pro Woche in die Kletterhalle."
+    },
+    {
+     "ko": "자기 전에는 한국 드라마를 보면서 한국어 공부를 해요.",
+     "de": "Vor dem Schlafen lerne ich Koreanisch mit koreanischen Serien."
+    }
+   ]
+  },
+  {
+   "id": "cafe",
+   "title": "Im Café bestellen",
+   "topic": "Unterwegs",
+   "register": "höflich (-아/어요)",
+   "focus": "Kurze Pausen an den Kommas, freundliche Satzmelodie",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "안녕하세요. 따뜻한 라테 한 잔이랑 아이스 아메리카노 한 잔 주세요.",
+     "de": "Hallo. Einen warmen Latte und einen Iced Americano, bitte."
+    },
+    {
+     "ko": "라테는 우유를 귀리 우유로 바꿀 수 있어요?",
+     "de": "Kann man beim Latte die Milch durch Hafermilch ersetzen?"
+    },
+    {
+     "ko": "그리고 이 케이크도 하나 주세요. 여기서 먹고 갈게요.",
+     "de": "Und bitte noch dieses Stück Kuchen. Wir essen hier."
+    },
+    {
+     "ko": "혹시 콘센트 있는 자리 있어요? 노트북을 좀 써야 돼서요.",
+     "de": "Gibt es einen Platz mit Steckdose? Ich muss kurz den Laptop benutzen."
+    },
+    {
+     "ko": "카드로 계산할게요. 영수증은 괜찮아요.",
+     "de": "Ich zahle mit Karte. Den Beleg brauche ich nicht."
+    },
+    {
+     "ko": "진동벨이 울리면 가지러 올게요. 감사합니다.",
+     "de": "Wenn der Pager vibriert, hole ich es ab. Danke."
+    }
+   ]
+  },
+  {
+   "id": "vorstellen",
+   "title": "Ich stelle mich vor",
+   "topic": "Familie",
+   "register": "sehr höflich (-습니다 / -아/어요)",
+   "focus": "Langsam und deutlich, Verbeugung im Kopf mitdenken",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "처음 뵙겠습니다. 저는 아론이라고 합니다.",
+     "de": "Freut mich, Sie kennenzulernen. Ich heiße Aron."
+    },
+    {
+     "ko": "독일 트리어에서 왔고, 지금 임상심리학 석사 과정을 하고 있어요.",
+     "de": "Ich komme aus Trier und mache gerade meinen Master in klinischer Psychologie."
+    },
+    {
+     "ko": "서울에서 한국어를 배운 적이 있어서 조금은 할 수 있어요.",
+     "de": "Ich habe in Seoul Koreanisch gelernt, deshalb kann ich ein bisschen."
+    },
+    {
+     "ko": "그런데 독일에 돌아간 후로 많이 잊어버려서 요즘 다시 열심히 공부하고 있어요.",
+     "de": "Aber seit ich zurück in Deutschland bin, habe ich viel vergessen, deshalb lerne ich wieder fleißig."
+    },
+    {
+     "ko": "시간 날 때는 주로 클라이밍을 하러 가요.",
+     "de": "In meiner Freizeit gehe ich meistens klettern."
+    },
+    {
+     "ko": "이렇게 초대해 주셔서 정말 감사합니다.",
+     "de": "Vielen Dank, dass Sie mich eingeladen haben."
+    },
+    {
+     "ko": "아직 서툴지만 많이 이야기 나누고 싶어요.",
+     "de": "Ich bin noch unsicher, aber ich möchte mich gern viel mit Ihnen unterhalten."
+    }
+   ]
+  },
+  {
+   "id": "freunde",
+   "title": "Mit Freunden verabreden",
+   "topic": "Freunde",
+   "register": "locker (반말)",
+   "focus": "Lockerer, schneller Ton, Endungen kurz",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "야, 오랜만이다! 요즘 어떻게 지내?",
+     "de": "Hey, lange nicht gesehen! Wie geht's dir so?"
+    },
+    {
+     "ko": "나는 요즘 논문 쓰느라 정신이 하나도 없어.",
+     "de": "Ich bin gerade total eingespannt mit meiner Arbeit."
+    },
+    {
+     "ko": "그래도 이번 주말에는 좀 쉬려고.",
+     "de": "Aber dieses Wochenende will ich mich ein bisschen ausruhen."
+    },
+    {
+     "ko": "혹시 토요일에 시간 돼? 같이 볼더링 하러 갈래?",
+     "de": "Hast du Samstag Zeit? Lust, zusammen bouldern zu gehen?"
+    },
+    {
+     "ko": "끝나고 근처에서 맛있는 거 먹자. 내가 살게.",
+     "de": "Danach essen wir in der Nähe was Leckeres. Ich lade dich ein."
+    },
+    {
+     "ko": "시간 정해지면 카톡으로 알려 줘.",
+     "de": "Sag mir auf Kakao Bescheid, wenn die Zeit steht."
+    }
+   ]
+  },
+  {
+   "id": "klettern",
+   "title": "Klettern am Wochenende",
+   "topic": "Klettern",
+   "register": "höflich (-아/어요)",
+   "focus": "Erzählton, Freude in Satz 4 hörbar machen",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "지난 주말에 친구들이랑 실내 암장에 갔어요.",
+     "de": "Letztes Wochenende war ich mit Freunden in der Kletterhalle."
+    },
+    {
+     "ko": "새로 세팅된 문제가 많아서 사람이 정말 많았어요.",
+     "de": "Es gab viele neu geschraubte Boulder, deshalb war es sehr voll."
+    },
+    {
+     "ko": "저는 몇 주 동안 못 풀던 문제를 드디어 완등했어요.",
+     "de": "Ich habe endlich einen Boulder geschafft, an dem ich wochenlang gescheitert war."
+    },
+    {
+     "ko": "마지막 홀드를 잡았을 때 너무 기뻐서 소리를 질렀어요.",
+     "de": "Als ich den letzten Griff hatte, habe ich vor Freude geschrien."
+    },
+    {
+     "ko": "그런데 손가락이 좀 아파서 오늘은 쉬기로 했어요.",
+     "de": "Aber meine Finger tun etwas weh, deshalb mache ich heute Pause."
+    },
+    {
+     "ko": "클라이밍은 힘도 중요하지만 머리를 많이 써야 하는 운동이에요.",
+     "de": "Beim Klettern ist Kraft wichtig, aber man muss auch viel nachdenken."
+    },
+    {
+     "ko": "한국에 가면 꼭 한국 암장에도 가 보고 싶어요.",
+     "de": "In Korea möchte ich unbedingt auch eine koreanische Halle ausprobieren."
+    }
+   ]
+  },
+  {
+   "id": "esstisch",
+   "title": "Abendessen bei der Familie",
+   "topic": "Familie",
+   "register": "höflich mit Ehrenformen (-시-)",
+   "focus": "Ehrenformen 해 주셨어요, 드시고, 하셨어요 sauber aussprechen",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "어제 여자친구 부모님 댁에서 저녁을 먹었어요.",
+     "de": "Gestern habe ich bei den Eltern meiner Freundin zu Abend gegessen."
+    },
+    {
+     "ko": "어머님께서 제가 좋아하는 불고기랑 된장찌개를 해 주셨어요.",
+     "de": "Die Mutter hat Bulgogi und Doenjang-Eintopf gekocht, die ich mag."
+    },
+    {
+     "ko": "반찬도 열 가지가 넘어서 상이 꽉 찼어요.",
+     "de": "Es gab über zehn Beilagen, der Tisch war voll."
+    },
+    {
+     "ko": "아버님께서 먼저 드시고 나서 저도 먹기 시작했어요.",
+     "de": "Erst als der Vater angefangen hatte, habe auch ich begonnen."
+    },
+    {
+     "ko": "너무 맛있어서 밥을 두 공기나 먹었어요.",
+     "de": "Es war so lecker, dass ich sogar zwei Schalen Reis gegessen habe."
+    },
+    {
+     "ko": "식사가 끝나고 제가 설거지를 하겠다고 했는데, 어머님께서 손님은 쉬라고 하셨어요.",
+     "de": "Nach dem Essen wollte ich abspülen, aber die Mutter sagte, Gäste sollen sich ausruhen."
+    },
+    {
+     "ko": "그래서 대신 과일을 깎아서 다 같이 나눠 먹었어요.",
+     "de": "Also habe ich stattdessen Obst geschält, und wir haben es zusammen gegessen."
+    }
+   ]
+  },
+  {
+   "id": "videoanruf",
+   "title": "Videoanruf mit den Eltern",
+   "topic": "Familie",
+   "register": "höflich mit Ehrenformen",
+   "focus": "Fragen am Satzende anheben",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "어머님, 아버님, 잘 지내셨어요? 화면 잘 보이세요?",
+     "de": "Mutter, Vater, wie geht es Ihnen? Sehen Sie mich gut?"
+    },
+    {
+     "ko": "여기는 요즘 날씨가 많이 추워졌어요. 거기는 어때요?",
+     "de": "Hier ist es jetzt sehr kalt geworden. Wie ist es bei Ihnen?"
+    },
+    {
+     "ko": "저는 요즘 논문 때문에 조금 바쁘지만 잘 지내고 있어요.",
+     "de": "Ich bin wegen meiner Arbeit etwas beschäftigt, aber mir geht es gut."
+    },
+    {
+     "ko": "지난주에는 따님이랑 같이 김치찌개를 만들어 봤어요.",
+     "de": "Letzte Woche habe ich mit Ihrer Tochter Kimchi-Jjigae gekocht."
+    },
+    {
+     "ko": "어머님 레시피대로 했는데 맛이 좀 달랐어요.",
+     "de": "Wir haben es nach Ihrem Rezept gemacht, aber es schmeckte etwas anders."
+    },
+    {
+     "ko": "다음에 한국에 가면 꼭 직접 가르쳐 주세요.",
+     "de": "Wenn ich das nächste Mal in Korea bin, bringen Sie es mir bitte selbst bei."
+    },
+    {
+     "ko": "그럼 건강 잘 챙기시고, 다음 주에 또 연락드릴게요.",
+     "de": "Passen Sie gut auf Ihre Gesundheit auf, nächste Woche melde ich mich wieder."
+    }
+   ]
+  },
+  {
+   "id": "wetter",
+   "title": "Wetter und Jahreszeiten",
+   "topic": "Deutschland",
+   "register": "höflich (-아/어요)",
+   "focus": "-거든요 am Ende weich auslaufen lassen",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "트리어는 독일 서쪽에 있는데 겨울에는 비가 자주 와요.",
+     "de": "Trier liegt im Westen Deutschlands, im Winter regnet es oft."
+    },
+    {
+     "ko": "한국처럼 눈이 많이 오지는 않지만 해가 짧아서 좀 우울해질 때도 있어요.",
+     "de": "Es schneit nicht so viel wie in Korea, aber die Tage sind kurz, da wird man manchmal etwas schwermütig."
+    },
+    {
+     "ko": "그래서 봄이 오면 독일 사람들은 다들 밖으로 나가요.",
+     "de": "Deshalb gehen die Deutschen alle raus, sobald der Frühling kommt."
+    },
+    {
+     "ko": "저는 가을을 제일 좋아해요.",
+     "de": "Ich mag den Herbst am liebsten."
+    },
+    {
+     "ko": "덥지도 춥지도 않아서 밖에서 운동하기에 딱 좋거든요.",
+     "de": "Es ist weder heiß noch kalt, also perfekt für Sport draußen."
+    },
+    {
+     "ko": "한국의 가을 하늘은 정말 높고 파래서 아직도 기억에 남아요.",
+     "de": "Den hohen, blauen Herbsthimmel in Korea habe ich noch gut in Erinnerung."
+    }
+   ]
+  },
+  {
+   "id": "seoul",
+   "title": "Erinnerungen an Seoul",
+   "topic": "Korea",
+   "register": "höflich (-아/어요)",
+   "focus": "Vergangenheitsformen -았/었어요 und -곤 했어요",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "얼마 전까지 서울에 살면서 어학당을 다녔어요.",
+     "de": "Bis vor Kurzem habe ich in Seoul gewohnt und eine Sprachschule besucht."
+    },
+    {
+     "ko": "처음에는 다들 말이 너무 빨라서 하나도 못 알아들었어요.",
+     "de": "Anfangs haben alle so schnell gesprochen, dass ich gar nichts verstanden habe."
+    },
+    {
+     "ko": "그래도 반 친구들이랑 매일 같이 밥을 먹으면서 조금씩 익숙해졌어요.",
+     "de": "Aber weil ich jeden Tag mit meinen Mitschülern gegessen habe, habe ich mich nach und nach gewöhnt."
+    },
+    {
+     "ko": "수업이 끝나면 한강에 가서 치킨을 먹곤 했어요.",
+     "de": "Nach dem Unterricht sind wir oft an den Hangang gegangen und haben Hähnchen gegessen."
+    },
+    {
+     "ko": "그때 만난 친구들하고는 지금도 가끔 연락해요.",
+     "de": "Mit den Freunden von damals habe ich immer noch ab und zu Kontakt."
+    },
+    {
+     "ko": "다시 서울에 가면 그 동네를 꼭 다시 걸어 보고 싶어요.",
+     "de": "Wenn ich wieder in Seoul bin, möchte ich unbedingt noch einmal durch das Viertel laufen."
+    }
+   ]
+  },
+  {
+   "id": "streit",
+   "title": "Ein kleiner Streit",
+   "topic": "Gefühle",
+   "register": "höflich (-아/어요)",
+   "focus": "-거든요 und -나 봐요: Begründung und Vermutung betonen",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "어제 여자친구랑 사소한 일로 다퉜어요.",
+     "de": "Gestern hatte ich mit meiner Freundin wegen einer Kleinigkeit Streit."
+    },
+    {
+     "ko": "제가 약속 시간에 삼십 분이나 늦었거든요.",
+     "de": "Ich bin nämlich ganze dreißig Minuten zu spät gekommen."
+    },
+    {
+     "ko": "연락도 안 해서 여자친구가 많이 서운했나 봐요.",
+     "de": "Ich hatte mich auch nicht gemeldet, da war sie wohl ziemlich gekränkt."
+    },
+    {
+     "ko": "처음에는 변명만 하다가 나중에 진심으로 사과했어요.",
+     "de": "Zuerst habe ich nur Ausreden gesucht, dann habe ich mich ehrlich entschuldigt."
+    },
+    {
+     "ko": "다행히 오늘 아침에 같이 커피를 마시면서 화해했어요.",
+     "de": "Zum Glück haben wir uns heute Morgen beim Kaffee versöhnt."
+    },
+    {
+     "ko": "앞으로는 늦을 것 같으면 미리 연락하기로 했어요.",
+     "de": "Ab jetzt melde ich mich vorher, wenn ich spät dran bin."
+    }
+   ]
+  },
+  {
+   "id": "seollal",
+   "title": "Seollal",
+   "topic": "Korea",
+   "register": "höflich (-아/어요)",
+   "focus": "Lange Sätze in Sinneinheiten sprechen",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "설날은 한국에서 가장 큰 명절 중 하나예요.",
+     "de": "Seollal ist eines der größten Feste in Korea."
+    },
+    {
+     "ko": "설날 아침에는 가족들이 다 모여서 떡국을 먹어요.",
+     "de": "Am Morgen von Seollal kommt die ganze Familie zusammen und isst Tteokguk."
+    },
+    {
+     "ko": "떡국을 먹어야 한 살을 더 먹는다는 말이 있어요.",
+     "de": "Man sagt, erst wenn man Tteokguk isst, wird man ein Jahr älter."
+    },
+    {
+     "ko": "그리고 어른들께 세배를 드리면 세뱃돈을 받아요.",
+     "de": "Und wenn man den Älteren die Neujahrsverbeugung macht, bekommt man Neujahrsgeld."
+    },
+    {
+     "ko": "저도 올해는 한복을 입고 세배를 해 보고 싶어요.",
+     "de": "Dieses Jahr möchte ich auch einmal im Hanbok die Verbeugung machen."
+    },
+    {
+     "ko": "독일의 크리스마스처럼 가족이 함께 시간을 보내는 날이라서 참 따뜻한 느낌이 들어요.",
+     "de": "Wie an Weihnachten in Deutschland verbringt die Familie Zeit zusammen, das fühlt sich sehr herzlich an."
+    }
+   ]
+  },
+  {
+   "id": "forschung",
+   "title": "Meine Forschung",
+   "topic": "Psychologie",
+   "register": "höflich (-아/어요)",
+   "focus": "Fachwörter langsam, Rest im normalen Tempo",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "제 연구 주제는 사회 불안과 시선이에요.",
+     "de": "Mein Forschungsthema sind soziale Angst und Blickverhalten."
+    },
+    {
+     "ko": "사회 불안이 있는 사람들은 다른 사람의 눈을 잘 못 쳐다보는 경우가 많아요.",
+     "de": "Menschen mit sozialer Angst können anderen oft schwer in die Augen sehen."
+    },
+    {
+     "ko": "그래서 저는 아이 트래커로 사람들이 대화할 때 어디를 보는지 측정해요.",
+     "de": "Deshalb messe ich mit einem Eyetracker, wohin Menschen im Gespräch schauen."
+    },
+    {
+     "ko": "참가자들은 화면에 나오는 얼굴을 보기만 하면 돼요.",
+     "de": "Die Teilnehmenden müssen nur Gesichter auf einem Bildschirm ansehen."
+    },
+    {
+     "ko": "이 연구가 나중에 치료를 개선하는 데 도움이 됐으면 좋겠어요.",
+     "de": "Ich hoffe, die Forschung hilft später dabei, die Therapie zu verbessern."
+    },
+    {
+     "ko": "쉽지는 않지만 정말 재미있는 일이에요.",
+     "de": "Es ist nicht leicht, aber eine wirklich spannende Arbeit."
+    }
+   ]
+  },
+  {
+   "id": "zukunft",
+   "title": "Pläne für die Zukunft",
+   "topic": "Pläne",
+   "register": "höflich (-아/어요)",
+   "focus": "Satzmelodie bei 하지만 und 물론 tragen",
+   "audio": true,
+   "sentences": [
+    {
+     "ko": "석사 과정이 끝나면 박사 과정을 시작할 계획이에요.",
+     "de": "Nach dem Master plane ich, mit der Promotion anzufangen."
+    },
+    {
+     "ko": "박사 과정은 보통 삼 년에서 사 년 정도 걸려요.",
+     "de": "Eine Promotion dauert normalerweise drei bis vier Jahre."
+    },
+    {
+     "ko": "그동안 한국어 실력도 꾸준히 늘리고 싶어요.",
+     "de": "In der Zeit möchte ich auch mein Koreanisch stetig verbessern."
+    },
+    {
+     "ko": "언젠가는 한국 연구팀과 같이 연구해 보는 게 꿈이에요.",
+     "de": "Mein Traum ist es, irgendwann mit einem koreanischen Team zu forschen."
+    },
+    {
+     "ko": "물론 어디에서 살지는 아직 확실하지 않아요.",
+     "de": "Wo wir leben werden, ist natürlich noch nicht sicher."
+    },
+    {
+     "ko": "하지만 한국과 독일, 두 나라 모두 저한테 소중한 곳이에요.",
+     "de": "Aber Korea und Deutschland sind mir beide sehr wichtig."
+    }
+   ]
+  }
+ ]
+}

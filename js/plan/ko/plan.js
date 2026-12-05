@@ -276,6 +276,11 @@ function topUp(date, week, wd, morningMin, tasks) {
   return out;
 }
 
+// Shadowing-Aufgaben öffnen ab 07.12.2026 den Text der Woche in der App (Knopf „Üben“, Texte in shadowing.json)
+const SHADOW_FROM = '2026-12-07';
+const withShadow = (date, tasks) => (date < SHADOW_FROM ? tasks : tasks.map((t) => (/Shadowing/.test(t.text)
+  ? { ...t, min: Math.max(t.min, 10), href: '#/shadowing/woche', button: 'Üben', detail: 'Text der Woche: erst Satz für Satz nachsprechen, dann mitsprechen, zuletzt ohne Text.' }
+  : t)));
 const withIds = (date, slot, tasks) => tasks.filter(Boolean).map((t, i) => ({ ...t, id: `${date}:${slot}:${i}` }));
 
 export function getDay(date) {
@@ -344,7 +349,7 @@ export function getDay(date) {
   }
 
   const morningMin = day.morning ? (day.morning.bus ?? day.morning.trip ?? []).reduce((n, t) => n + t.min, 0) : 0;
-  day.evening = withIds(date, 'e', useChannels(date, topUp(date, week, wd, morningMin, date < TRIP_START ? shiftToCards(date, tasks) : tasks)));
+  day.evening = withIds(date, 'e', useChannels(date, topUp(date, week, wd, morningMin, withShadow(date, date < TRIP_START ? shiftToCards(date, tasks) : tasks))));
   if (date > TRIP_END && date <= '2027-04-30') day.notes.push('April: Neue Karten wieder mit kleinerem Tempo. Was dir in Korea gefehlt hat, kommt als eigene Sätze in Deck 08.');
 
   // Hinweise

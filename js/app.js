@@ -10,6 +10,7 @@ import { SEPARATORS, parseImport, parseTags, fieldToHtml } from './importer.js';
 import { dailyCfg, defaultCfg, saveCfg, runDaily, rateFor, tagFor, planRatesFor, poolLeft, isPoolDeck, isLearnDeck, isPlanDeck, loadPlan, plannedOn, planNoFor } from './daily.js';
 import { icon, esc, sanitize, plainText, isEmptyHtml, menu, prompt, confirm, toast, readImage, openSheet, TEXT_COLORS } from './ui.js';
 import { initPlan, renderPlan, planProgressHtml, planSettingsHtml, bindPlanSettings } from './plan/view.js';
+import { viewShadowing } from './shadowing.js';
 
 const app = document.getElementById('app');
 const go = (hash) => (location.hash = hash);
@@ -1974,6 +1975,7 @@ function render() {
   else if (view === 'daily') viewDaily();
   else if (view === 'recap') viewRecap();
   else if (view === 'vorlesen') viewReadAloud();
+  else if (view === 'shadowing') viewShadowing(app, parts, tabbar);
   else viewHome();
   if (route !== lastRoute) {
     window.scrollTo(0, 0);

@@ -627,3 +627,38 @@ mark {
 .settings .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn.small-btn { height: 38px; padding: 0 14px; font-size: 15px; border-radius: 12px; }
 .set-row select.input, .set-row input.input:not(.num) { max-width: 55%; }
+
+/* ---------- Shadowing (seit 05.12.2026) ---------- */
+.shadow .sh-week { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); color: inherit; text-decoration: none; margin-bottom: 18px; }
+.shadow .sh-week b { font-size: 20px; }
+.shadow .sh-week .btn { margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.shadow .sh-week .btn svg, .sh-bottom .btn svg { width: 18px; height: 18px; }
+.sh-kicker { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); }
+.sh-h { font-size: 15px; margin: 0 0 8px; color: var(--muted); }
+.sh-list { display: flex; flex-direction: column; gap: 8px; }
+.sh-item { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 16px; padding: 12px 14px; color: inherit; text-decoration: none; }
+.sh-item svg { width: 16px; height: 16px; color: var(--muted); }
+.sh-no { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; }
+.sh-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.sh-main small { color: var(--muted); }
+.sh-focus { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+.sh-focus svg { width: 20px; height: 20px; flex: none; color: var(--primary); margin-top: 2px; }
+.sh-focus div { display: flex; flex-direction: column; } .sh-focus span { color: var(--muted); font-size: 14px; }
+.sh-how { background: var(--surface); border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; }
+.sh-how summary { cursor: pointer; font-weight: 600; } .sh-how ol { margin: 8px 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.sh-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.sh-seg { display: inline-flex; background: var(--surface-2); border-radius: 12px; padding: 3px; }
+.sh-seg button { border: 0; background: none; padding: 7px 12px; border-radius: 9px; font: inherit; font-size: 14px; color: inherit; cursor: pointer; }
+.sh-seg button.active { background: var(--surface); box-shadow: var(--shadow); font-weight: 600; }
+.sh-toggles { display: flex; gap: 14px; font-size: 14px; } .sh-toggles label { display: inline-flex; gap: 6px; align-items: center; }
+.sh-sents { margin: 0; padding: 0 0 0 24px; display: flex; flex-direction: column; gap: 8px; }
+.sh-sents li { position: relative; background: var(--surface); border-radius: 16px; padding: 12px 48px 12px 14px; border: 2px solid transparent; transition: border-color .15s; }
+.sh-sents li.on { border-color: var(--primary); }
+.sh-sents li::marker { color: var(--muted); }
+.sh-text { cursor: pointer; } .sh-ko { font-size: 20px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; } .sh-de { font-size: 14px; margin-top: 4px; }
+.sh-sents [data-rep] { position: absolute; top: 8px; right: 6px; font-size: 18px; }
+.sh-sents.hide-ko .sh-ko { filter: blur(7px); user-select: none; }
+.sh-sents.hide-de .sh-de { display: none; }
+.sh-bottom { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg, var(--surface-2)) 30%); }
+.sh-bottom .btn.big { margin-top: 0; }
+.sh-bottom .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
