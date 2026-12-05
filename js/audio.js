@@ -1,17 +1,24 @@
 // Audio: eigene Aufnahmen pro Karte, fertige Aussprache-Dateien und Sprachausgabe über die Web Speech API (ko-KR).
-// Reihenfolge: eigene Aufnahme → Aussprache-Datei (für alle Karten des Vokabelplans, Stimme „Yuna“) → Sprachausgabe.
+// Reihenfolge: eigene Aufnahme → ElevenLabs-Datei (Stimme „Ji Yeong“) → Aussprache-Datei (Stimme „Yuna“) → Sprachausgabe.
 // Die Dateien laufen als normales Audio und funktionieren daher auch auf dem iPhone zuverlässig.
 import { getAudio } from './store.js';
 import { planKey } from './daily.js';
 
 // ---------- Aussprache-Dateien (erzeugt mit Koreanisch/tools/audio.mjs, liegen bei der Lernplan-App) ----------
 const AUDIO_BASE = 'https://lachomx.github.io/lernplan/audio/';
+// ElevenLabs-Dateien (Stimme „Ji Yeong“, erzeugt mit Koreanisch/tools/elevenlabs.py) haben Vorrang vor Yuna
+const EL_BASE = 'https://lachomx.github.io/lernplan/audio-el/';
 let audioIndex = new Set();
-fetch(AUDIO_BASE + 'index.json')
-  .then((r) => (r.ok ? r.json() : []))
-  .then((keys) => (audioIndex = new Set(keys)))
-  .catch(() => {});
+let elIndex = new Set();
+const loadIndex = (base, set) =>
+  fetch(base + 'index.json')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((keys) => set(new Set(keys)))
+    .catch(() => {});
+loadIndex(AUDIO_BASE, (s) => (audioIndex = s));
+loadIndex(EL_BASE, (s) => (elIndex = s));
 export const audioFileCount = () => audioIndex.size;
+export const elFileCount = () => elIndex.size;
 
 /** Schlüssel einer Karte: 64-Bit-FNV-1a über die Vorderseite ohne HTML (wie audioKey in tools/audio.mjs) */
 function audioKey(text) {
@@ -25,7 +32,10 @@ function audioKey(text) {
 }
 const fileUrl = (card) => {
   // Umgedrehte Karten (Deutsch → Koreanisch): die Datei gehört zur ursprünglichen Vorderseite, jetzt die Rückseite
-  const k = [card.front, card.back].map((side) => audioKey(planKey(side))).find((key) => audioIndex.has(key));
+  const keys = [card.front, card.back].map((side) => audioKey(planKey(side)));
+  const el = keys.find((key) => elIndex.has(key));
+  if (el) return EL_BASE + el + '.mp3';
+  const k = keys.find((key) => audioIndex.has(key));
   return k ? AUDIO_BASE + k + '.m4a' : null;
 };
 
