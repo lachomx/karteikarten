@@ -31,7 +31,7 @@ const PLAN_RATES = {
 
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const ACTIVE_PER_DAY = 5; // neue Karten Deutsch → Koreanisch pro Tag
-const ACTIVE_MIN_IVL = 7; // erst ab dieser Intervall-Stufe (Tage) kommt eine Karte in die Gegenrichtung
+const ACTIVE_MIN_IVL = 2; // ab 2 Tagen Abstand (erste Wiederholung bestanden) kommt eine Karte in die Gegenrichtung (seit 11.12.2026, vorher 7)
 const MAX_NEW = 60; // höchstens so viele neue Karten pro Tag, wenn verpasste Tage nachgeholt werden
 // Version des Agenten: Ein Lauf von heute mit älterer Version wird einmal neu zusammengestellt (Fehlerkorrektur 07.11.2026)
 const AGENT_VERSION = 2;
@@ -213,14 +213,29 @@ const withTag = (card, tag) => (tag && !(card.tags ?? []).includes(tag) ? [...(c
 /** Deutsche Seite als Frage: Hinweise in Klammern mit koreanischem Text würden die Antwort verraten */
 const withoutKoreanHints = (html) => html.replace(/\s*\([^()]*[가-힯ㄱ-ㅎㅏ-ㅣ][^()]*\)/g, '');
 
-/** Legt für sichere Karten aus Deck 00 die Gegenrichtung an. Die feste id verhindert Doppelte, wenn zwei Geräte umstellen. */
+const HANGUL_RE = /[가-힯]/;
+const plainText = (h) => String(h ?? '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').trim();
+
+/**
+ * Legt für gelernte Koreanisch-Karten (KO → DE) die Gegenrichtung DE → KO an (aktiver Abruf, R12/R29).
+ * Seit 11.12.2026 aus allen Koreanisch-Decks (Plan-Decks, ihr Ordner inkl. „서울행 · Etappen“, Wiederholen),
+ * nicht mehr nur aus Deck 00; Grammatik-Decks ausgenommen. Die feste id verhindert Doppelte, wenn zwei Geräte umstellen.
+ */
 function addActiveCards(cfg) {
-  const src = cfg.sources.find((s) => s.plan === '00');
-  if (!src) return 0;
+  const srcIds = new Set(cfg.sources.map((s) => s.deckId));
+  if (!srcIds.size) return 0;
+  const folders = new Set([...srcIds].map((id) => S.nodes[id]?.parentId).filter(Boolean));
+  const grammar = (id) => /grammatik/i.test(S.nodes[id]?.name ?? '');
+  const korean = (c) => {
+    const home = c.origin ?? c.deckId;
+    if (grammar(home) || grammar(c.deckId)) return false;
+    return srcIds.has(home) || folders.has(S.nodes[home]?.parentId) || c.deckId === cfg.reviewDeckId;
+  };
+  const koToDe = (c) => HANGUL_RE.test(plainText(c.front)) && !HANGUL_RE.test(plainText(c.back).slice(0, 12));
   const waiting = cardsOf(cfg.learnDeckId).filter((c) => c.activeOf && c.state === 'new').length;
   const room = Math.max(0, (cfg.activePerDay ?? ACTIVE_PER_DAY) - waiting);
   const ready = Object.values(S.cards)
-    .filter((c) => c.origin === src.deckId && !c.activeOf && !c.activeDone && !c.suspended && c.state === 'review' && c.ivl >= ACTIVE_MIN_IVL && !S.cards[`aktiv-${c.id}`])
+    .filter((c) => !c.activeOf && !c.activeDone && !c.suspended && c.state === 'review' && c.ivl >= ACTIVE_MIN_IVL && !S.cards[`aktiv-${c.id}`] && korean(c) && koToDe(c))
     .sort((a, b) => a.createdAt - b.createdAt)
     .slice(0, room);
   for (const c of ready) {
@@ -341,7 +356,7 @@ export function runDaily({ force = false, day = dayKey() } = {}) {
     }
   }
 
-  // 4. Aktiver Abruf: sicher erkannte häufige Wörter zusätzlich von Deutsch nach Koreanisch (häufigste zuerst)
+  // 4. Aktiver Abruf: gelernte Wörter zusätzlich von Deutsch nach Koreanisch (älteste zuerst; nicht in der Vokabelpause)
   if (!paused) res.active = addActiveCards(cfg);
 
   const d = new Date(day + 'T12:00:00');

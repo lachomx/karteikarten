@@ -1577,7 +1577,7 @@ function viewDaily() {
       <button class="link-btn" data-plan>Vokabelplan für die Decks 00–07 verwenden</button>
       <p class="muted small">Decks 00–07 folgen dem Vokabelplan aus deiner Lernplan-App: Er legt für jeden Tag bis zur Korea-Reise fest, welche Karten neu dazukommen, auch an Feiertagen. Andere Decks liefern die eingetragene Anzahl pro Tag.</p>
       <div class="settings">
-        <label class="set-row"><span>Aktiver Abruf pro Tag<small>Neue Karten Deutsch → Koreanisch aus Deck 0, sobald ein Wort die 7-Tage-Stufe erreicht hat. Häufigste zuerst, Tag #aktiv. 0 = aus.</small></span><input class="input num" type="number" min="0" max="50" data-active value="${cfg.activePerDay ?? 5}" /></label>
+        <label class="set-row"><span>Aktiver Abruf pro Tag<small>Neue Karten Deutsch → Koreanisch aus allen Koreanisch-Decks (ohne Grammatik), sobald ein Wort die erste Wiederholung bestanden hat (2-Tage-Stufe). Älteste zuerst, Tag #aktiv, nicht in der Vokabelpause. 0 = aus.</small></span><input class="input num" type="number" min="0" max="50" data-active value="${cfg.activePerDay ?? 5}" /></label>
         <label class="set-row"><span>Höchstens neue Karten pro Tag<small>Gilt nur, wenn verpasste Tage nachgeholt werden. Der Rest kommt an den Folgetagen.</small></span><input class="input num" type="number" min="10" max="300" data-max value="${cfg.maxNew ?? 60}" /></label>
       </div>
     </main>
