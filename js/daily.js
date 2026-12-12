@@ -34,6 +34,7 @@ const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const ACTIVE_PER_DAY = 5; // neue Karten Deutsch → Koreanisch pro Tag
 const ACTIVE_MIN_IVL = 2; // ab 2 Tagen Abstand (erste Wiederholung bestanden) kommt eine Karte in die Gegenrichtung (seit 11.12.2026, vorher 7)
 const MAX_NEW = 60; // höchstens so viele neue Karten pro Tag, wenn verpasste Tage nachgeholt werden
+const MAX_GRAMMAR = 2; // höchstens so viele neue Grammatikmuster pro Tag (Aron 12.12.2026)
 // Version des Agenten: Ein Lauf von heute mit älterer Version wird einmal neu zusammengestellt (Fehlerkorrektur 07.11.2026)
 const AGENT_VERSION = 2;
 
@@ -334,7 +335,10 @@ export function runDaily({ force = false, day = dayKey() } = {}) {
       }
     }
     due.sort((a, b) => a.date.localeCompare(b.date) || a.src.plan.localeCompare(b.src.plan) || a.nr - b.nr);
-    const take = due.slice(0, Math.max(today, cfg.maxNew ?? MAX_NEW));
+    // Höchstens MAX_GRAMMAR neue Grammatikkarten pro Tag, auch beim Nachholen (Aron 12.12.2026); der Rest wartet auf die nächsten Tage
+    let gram = 0;
+    const allowed = due.filter((x) => !/grammatik/i.test(S.nodes[x.src.deckId]?.name ?? '') || ++gram <= MAX_GRAMMAR);
+    const take = allowed.slice(0, Math.max(today, cfg.maxNew ?? MAX_NEW));
     for (const { c, src } of take) {
       move(c, cfg.learnDeckId, { origin: src.deckId, tags: withTag(c, src.tag) });
       res.bySource[src.deckId] = (res.bySource[src.deckId] ?? 0) + 1;
