@@ -34,9 +34,9 @@ export const DECKS = [
   { id: '15', file: '15_Gefuehle-Beziehungen.csv', name: 'Gefühle und Beziehungen', dir: 'KO → DE', type: 'vocab', rates: [['2027-05-05', 1]] },
   { id: '17', file: '17_Redewendungen.csv', name: 'Redewendungen', dir: 'KO → DE', type: 'vocab', rates: [['2027-06-09', 1]] },
   { id: '14', file: '14_Forschung-Beruf.csv', name: 'Forschung und Beruf', dir: 'KO → DE', type: 'vocab', rates: [['2027-08-06', 1]] },
-  { id: '16', file: '16_Grammatik-3.csv', name: 'Grammatik 3', dir: 'Muster + Satz', type: 'grammar', rates: [['2027-09-13', 1]] },
-  // 12.12.2026 (Aron): Yonsei-4-Muster direkt nach Grammatik 2 (endet 28.02.; März Reise → ab 01.04.). Nr. 18 bleibt frei für Yonsei 3, das davor kommt.
-  { id: '19', file: '19_Grammatik-Yonsei-4.csv', name: 'Grammatik Yonsei 4', dir: 'Muster + Satz', type: 'grammar', rates: [['2027-04-01', 1]] },
+  { id: '16', file: '16_Grammatik-3.csv', name: 'Grammatik 3', dir: 'Muster + Satz', type: 'grammar', rates: [['2027-04-01', 1]] },
+  // 12.12.2026 (Aron): erst Yonsei 3 (Decks 02, 11, 16), dann Yonsei 4. Deck 16 deshalb ab 01.04. statt 13.09., Deck 19 direkt danach.
+  { id: '19', file: '19_Grammatik-Yonsei-4.csv', name: 'Grammatik Yonsei 4', dir: 'Muster + Satz', type: 'grammar', rates: [['2027-05-12', 1]] },
 ];
 
 /** Feiertage: Abends nur Karten, kein festes Input-Programm (neue Karten gibt es trotzdem) */
