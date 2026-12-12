@@ -35,6 +35,8 @@ export const DECKS = [
   { id: '17', file: '17_Redewendungen.csv', name: 'Redewendungen', dir: 'KO → DE', type: 'vocab', rates: [['2027-06-09', 1]] },
   { id: '14', file: '14_Forschung-Beruf.csv', name: 'Forschung und Beruf', dir: 'KO → DE', type: 'vocab', rates: [['2027-08-06', 1]] },
   { id: '16', file: '16_Grammatik-3.csv', name: 'Grammatik 3', dir: 'Muster + Satz', type: 'grammar', rates: [['2027-09-13', 1]] },
+  // 12.12.2026 (Aron): Yonsei-4-Muster direkt nach Grammatik 2 (endet 28.02.; März Reise → ab 01.04.). Nr. 18 bleibt frei für Yonsei 3, das davor kommt.
+  { id: '19', file: '19_Grammatik-Yonsei-4.csv', name: 'Grammatik Yonsei 4', dir: 'Muster + Satz', type: 'grammar', rates: [['2027-04-01', 1]] },
 ];
 
 /** Feiertage: Abends nur Karten, kein festes Input-Programm (neue Karten gibt es trotzdem) */
