@@ -6,6 +6,7 @@
 // Konten sichtbar, ein Plan mit „owners: [...]“ nur für diese Konten. Im Testmodus ist alles sichtbar.
 // Dazu kommen eigene Pläne, die ein Konto selbst mit Claude erstellt und eingefügt hat (plan/own.js).
 import { koreanPlan } from './ko/index.js';
+import { makeKlausurPlan } from './klausur.js';
 import { makeGenericPlan } from './generic.js';
 import { TEST_MODE } from './core.js';
 import { currentUser, onStatus } from '../sync.js';
@@ -13,7 +14,7 @@ import { ownEntries, ownEntry, planFromEntry } from './own.js';
 
 const ACTIVE_KEY = TEST_MODE ? 'lernapp-test-plan' : 'lernapp-plan';
 const OWNER_IDS = ['39a39f9d-40d1-4a35-8c8e-02e48f7778fb']; // Aron
-const plans = [koreanPlan];
+const plans = [koreanPlan, makeKlausurPlan()];
 
 const listeners = new Set();
 export const onAccessChange = (fn) => listeners.add(fn);

@@ -1,0 +1,196 @@
+// Klausurplan (seit 18.12.2026, Arons Wunsch): ein Lernplan für die Prüfungen im Februar 2027, der sich jeden Tag
+// selbst neu verteilt. Aron wählt die Fächer (Häkchen); der Plan zählt pro Fach die Karten, die noch neu sind, und
+// teilt sie auf die Tage bis zur Lernphase-Grenze (7 Tage vor der Prüfung) auf. Danach nur noch Wiederholen.
+// Die Zahl für heute wird beim ersten Öffnen des Tages festgehalten (S.days[datum].plan), damit sie sich beim
+// Lernen nicht ändert; der Vergleich mit gestern ist das „tägliche Update“.
+import { today, addDays, diffDays, longDate, shortDate } from './dates.js';
+import { makeLogic } from './core.js';
+import { makeGenericPlan } from './generic.js';
+import { esc } from './ui.js';
+import { S as KS, descendantDecks } from '../store.js';
+
+export const EXAMS = [
+  { id: 'E', name: 'E-Modul (mündlich)', short: 'E-Modul', date: '2027-02-15', path: ['Uni Trier', '3. Semester', 'E-Modul'] },
+  { id: 'B1', name: 'Diagnostik (B1)', short: 'Diagnostik', date: '2027-02-16', path: ['Uni Trier', '2. Semester', 'Diagnostik'] },
+  { id: 'D1', name: 'Klinische Psychologie (D1)', short: 'Klinische', date: '2027-02-24', path: ['Uni Trier', '2. Semester', 'Klinische Psychologie'] },
+];
+const START = '2026-12-18';
+const REVIEW_DAYS = 7; // letzte Woche vor der Prüfung: keine neuen Karten mehr
+const MIN_NEW = 1; // Minuten je neuer Karte (mit Lernschritten)
+const MIN_REVIEW = 0.25; // Minuten je fälliger Wiederholung
+
+const lowerName = (n) => n.name.trim().toLowerCase();
+/** Ordner über seinen Pfad finden („Diagnostik“ gibt es mehrmals, daher nicht nur über den Namen) */
+export function nodeByPath(path, nodes = KS.nodes) {
+  let parent = null;
+  let node = null;
+  for (const name of path) {
+    node = Object.values(nodes).find((n) => (n.parentId ?? null) === parent && lowerName(n) === name.toLowerCase());
+    if (!node) return null;
+    parent = node.id;
+  }
+  return node;
+}
+function examCards(exam) {
+  const node = nodeByPath(exam.path);
+  if (!node) return { node: null, cards: [] };
+  const ids = new Set(descendantDecks(node.id).map((d) => d.id));
+  return { node, cards: Object.values(KS.cards).filter((c) => ids.has(c.deckId) && !c.suspended) };
+}
+const learnEnd = (exam) => addDays(exam.date, -REVIEW_DAYS);
+
+/** Neue Karten pro Tag: offene neue Karten gleichmäßig auf die Lerntage ab `date` bis zur Lernphase-Grenze */
+export function newPerDay(newLeft, date, exam) {
+  const days = diffDays(date, learnEnd(exam)); // Tage vor der Grenze, heute mitgezählt
+  if (newLeft <= 0) return 0;
+  return days <= 0 ? newLeft : Math.ceil(newLeft / days);
+}
+const round5 = (m) => Math.max(5, Math.round(m / 5) * 5);
+
+export function makeKlausurPlan() {
+  const base = makeGenericPlan({ id: 'klausur', name: 'Klausuren Februar', start: START, end: EXAMS.reduce((a, e) => (e.date > a ? e.date : a), START) });
+  const store = base.store;
+  const S = store.S;
+  const chosen = () => EXAMS.filter((e) => (S.settings.faecher ?? EXAMS.map((x) => x.id)).includes(e.id));
+
+  /** Stand je Fach jetzt: offene neue Karten, fällige Wiederholungen */
+  function liveCounts() {
+    const now = Date.now();
+    const out = {};
+    for (const e of EXAMS) {
+      const { node, cards } = examCards(e);
+      out[e.id] = {
+        node: node?.id ?? null,
+        total: cards.length,
+        neu: cards.filter((c) => c.state === 'new').length,
+        due: cards.filter((c) => c.state !== 'new' && (c.due ?? 0) <= now).length,
+      };
+    }
+    return out;
+  }
+
+  /** Heutigen Plan einmal festhalten (oder neu, wenn sich die Fächerwahl geändert hat) */
+  function snapshotFor(date) {
+    const snap = S.days[date]?.plan;
+    const key = chosen().map((e) => e.id).join(',');
+    if (date !== today()) return snap ?? null;
+    if (snap && snap.key === key) return snap;
+    const live = liveCounts();
+    const fresh = { key, exams: {} };
+    for (const e of chosen()) {
+      const l = live[e.id];
+      fresh.exams[e.id] = { neuOffen: l.neu, heute: date < learnEnd(e) ? newPerDay(l.neu, date, e) : 0, due: l.due, total: l.total, node: l.node };
+    }
+    store.updateDay(date, (d) => (d.plan = fresh));
+    return fresh;
+  }
+
+  function getDay(date) {
+    const day = { date, week: Math.floor(diffDays(START, date) / 7) + 1, phase: { name: 'Klausurphase' }, morning: null, evening: [], notes: [], holiday: false, inPlan: date >= START && date <= base.end };
+    if (!day.inPlan) return day;
+    const t = today();
+    const snap = date <= t ? snapshotFor(date) : null;
+    const live = date > t ? liveCounts() : null;
+    const tasks = [];
+    for (const e of chosen()) {
+      const href = (id) => (id ? `#/folder/${id}` : undefined);
+      if (date === e.date) {
+        tasks.push({ id: `${date}:e:${e.id}-pruefung`, cat: 'orga', min: 0, text: `Prüfung heute: ${e.name}` });
+        continue;
+      }
+      if (date > e.date) continue;
+      const s = snap?.exams?.[e.id];
+      if (date < t && !s) continue; // vergangener Tag ohne festgehaltenen Stand
+      const neuOffen = s ? s.neuOffen : live[e.id].neu;
+      const nodeId = s ? s.node : live[e.id].node;
+      if (!nodeId && !(s?.total ?? live?.[e.id]?.total)) {
+        if (date === t) tasks.push({ id: `${date}:e:${e.id}-fehlt`, cat: 'orga', min: 0, optional: true, text: `${e.short}: noch keine Karten`, detail: `Ordner „${e.path.join(' / ')}“ fehlt noch. Sobald Karten dort liegen, plant die App sie automatisch ein.` });
+        continue;
+      }
+      if (date < learnEnd(e)) {
+        // Zukunft: Schätzung mit dem heutigen Tempo (bis dahin wird ja weitergelernt)
+        const n = s ? s.heute : newPerDay(live[e.id].neu, t, e);
+        if (n > 0) tasks.push({ id: `${date}:e:${e.id}-neu`, cat: 'karten', min: round5(n * MIN_NEW), text: `${e.short}: ${n} neue Karten`, detail: s ? `${neuOffen} noch neu · ${diffDays(date, learnEnd(e))} Lerntage bis ${shortDate(learnEnd(e))}` : 'Schätzung, wird jeden Tag neu berechnet', href: href(nodeId), button: 'Lernen' });
+        const due = s ? s.due : 0;
+        if (due > 0) tasks.push({ id: `${date}:e:${e.id}-wdh`, cat: 'karten', min: round5(due * MIN_REVIEW), text: `${e.short}: ${due} Wiederholungen`, href: href(nodeId), button: 'Lernen' });
+      } else {
+        tasks.push({ id: `${date}:e:${e.id}-wdh`, cat: 'ueben', min: 60, text: `${e.short}: Wiederholen und Altklausur`, detail: `Prüfung am ${shortDate(e.date)} · keine neuen Karten mehr`, href: href(nodeId), button: 'Lernen' });
+      }
+    }
+    day.evening = tasks;
+    if (date === t) day.notes = updateNotes(date, snap);
+    return day;
+  }
+
+  /** Kurzes tägliches Update: Was hat sich gegenüber gestern verschoben? */
+  function updateNotes(date, snap) {
+    const prev = S.days[addDays(date, -1)]?.plan;
+    if (!snap) return [];
+    const parts = [];
+    for (const e of chosen()) {
+      const s = snap.exams[e.id];
+      if (!s || !s.total || date >= learnEnd(e)) continue;
+      const p = prev?.exams?.[e.id];
+      if (!p) {
+        parts.push(`${e.short}: ${s.heute} neue Karten pro Tag, ${s.neuOffen} noch neu.`);
+        continue;
+      }
+      const rest = s.neuOffen - Math.max(0, p.neuOffen - p.heute); // > 0: gestern liegen geblieben, < 0: mehr geschafft
+      const why = rest > 0 ? ` ${rest} von gestern sind auf die übrigen Tage verteilt.` : rest < 0 ? ` Du bist ${-rest} Karten vor dem Plan.` : '';
+      parts.push(`${e.short}: ${s.heute === p.heute ? `wie gestern ${s.heute}` : `${s.heute} statt ${p.heute}`} Karten.${why}`);
+    }
+    return parts.length ? ['Heute neu berechnet. ' + parts.join(' ')] : [];
+  }
+
+  const allTasks = (day) => day.evening;
+  const logic = makeLogic({ getDay, allTasks, start: START, store });
+
+  function fachToggles() {
+    const on = new Set(chosen().map((e) => e.id));
+    return `<div class="seg wrap" role="group" aria-label="Fächer">${EXAMS.map((e) => `<button class="${on.has(e.id) ? 'active' : ''}" data-action="fach" data-fach="${e.id}" aria-pressed="${on.has(e.id)}">${esc(e.short)}</button>`).join('')}</div>`;
+  }
+
+  return {
+    ...base,
+    name: 'Klausuren Februar',
+    logic,
+    getDay,
+    allTasks,
+    milestones: [],
+    hasMinimal: true,
+    minimalText: 'Nur die fälligen Wiederholungen. Zählt für deine Serie.',
+    beforeText: () => `Dein Klausurplan startet am ${longDate(START)}.`,
+    afterText: () => '<p><b>Alle Prüfungen geschafft.</b></p>',
+    eyebrow: (date) => `Woche ${Math.floor(diffDays(START, date) / 7) + 1}`,
+    eveningLabel: () => 'Heute lernen',
+    chips(date) {
+      return chosen()
+        .filter((e) => e.date >= date)
+        .map((e) => `<span class="chip">${esc(e.short)}: noch ${diffDays(date, e.date)} Tage</span>`)
+        .join('');
+    },
+    testBanner: () => '',
+    sections: (date) => (date === today() ? `<section><div class="sec-head"><h2>Fächer im Plan</h2></div>${fachToggles()}<p class="muted small">Nur die markierten Prüfungen werden eingeplant. Der Plan rechnet sofort neu.</p></section>` : ''),
+    calendarMarks: (d) => (chosen().some((e) => e.date === d) ? ['<i class="mk test"></i>'] : []),
+    calendarLegend: '<span><i class="mk test"></i>Prüfung</span>',
+    calendarStart: (t) => (t < START ? START : t),
+    progress() {
+      const live = liveCounts();
+      return `<section><div class="sec-head"><h2>Karten je Fach</h2></div><div class="card"><table class="tbl"><thead><tr><th>Fach</th><th>Prüfung</th><th>gelernt</th></tr></thead><tbody>${chosen()
+        .map((e) => {
+          const l = live[e.id];
+          return `<tr><td>${esc(e.short)}</td><td>${shortDate(e.date)}</td><td>${l.total ? `${l.total - l.neu} von ${l.total}` : 'noch keine Karten'}</td></tr>`;
+        })
+        .join('')}</tbody></table></div></section>`;
+    },
+    settingsHtml: () => `<div class="set-row"><span>Fächer<small>Welche Prüfungen der Plan einplant</small></span></div>${fachToggles().replaceAll('data-action="fach"', 'data-plan-action data-action="fach"')}`,
+    async onAction(action, el) {
+      if (action !== 'fach') return false;
+      const cur = new Set(chosen().map((e) => e.id));
+      if (cur.has(el.dataset.fach)) cur.delete(el.dataset.fach);
+      else cur.add(el.dataset.fach);
+      store.updateSettings({ faecher: EXAMS.map((e) => e.id).filter((id) => cur.has(id)) });
+      return true;
+    },
+  };
+}
