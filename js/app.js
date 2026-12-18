@@ -324,12 +324,13 @@ function activitySheet() {
 }
 
 // ================= Ordner =================
-const collapsed = new Set();
+// Folders start collapsed; only the ones Aron opens stay open (kept across reloads).
+const expanded = new Set(JSON.parse(localStorage.getItem('kk-expanded') || '[]'));
 
 function treeRow(n, depth) {
   const kids = children(n.id);
   const c = nodeCounts(n.id);
-  const isOpen = !collapsed.has(n.id);
+  const isOpen = expanded.has(n.id);
   const toggle = kids.length
     ? `<button class="tree-toggle" data-toggle="${n.id}" aria-label="Ein-/Ausklappen">${isOpen ? icon.minus : icon.plus}</button>`
     : `<span class="tree-spacer"></span>`;
@@ -373,7 +374,8 @@ function viewFolder(id) {
   bindSortChip();
   app.querySelectorAll('[data-toggle]').forEach((b) => (b.onclick = () => {
     const t = b.dataset.toggle;
-    collapsed.has(t) ? collapsed.delete(t) : collapsed.add(t);
+    expanded.has(t) ? expanded.delete(t) : expanded.add(t);
+    localStorage.setItem('kk-expanded', JSON.stringify([...expanded]));
     render();
   }));
 }
