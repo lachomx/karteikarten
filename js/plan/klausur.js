@@ -8,6 +8,7 @@ import { makeLogic } from './core.js';
 import { makeGenericPlan } from './generic.js';
 import { esc } from './ui.js';
 import { S as KS, descendantDecks } from '../store.js';
+import { E_EINHEITEN, E_BUCH, E_ZUSAMMENFASSUNG } from './klausur-e.js';
 
 export const EXAMS = [
   { id: 'E', name: 'E-Modul (mündlich)', short: 'E-Modul', date: '2027-02-15', path: ['Uni Trier', 'E-Modul Prüfung'] },
@@ -46,6 +47,52 @@ export function newPerDay(newLeft, date, exam) {
   return days <= 0 ? newLeft : Math.ceil(newLeft / days);
 }
 const round5 = (m) => Math.max(5, Math.round(m / 5) * 5);
+
+// E-Modul nach Themen (seit 18.12.2026, Arons Wunsch): an jedem Lesetag ein Abschnitt aus Rief, Schramm & Strauß (2021),
+// dazu die Buchkarten mit dem Tag der Einheit, die passenden Folien-Decks und abends die Zusammenfassung des Tages
+// (eine Karte im Deck „Tageszusammenfassungen“ mit demselben Tag). Die Inhalte liegen nur in Arons Karten (Supabase),
+// hier stehen nur Kapitel, Seiten und Deck-Namen.
+const studyTag = (id, tag) => `#/study/${id}${tag ? `/${encodeURIComponent(tag)}` : ''}`;
+function cardsIn(node, tag = null) {
+  if (!node) return [];
+  const ids = new Set(descendantDecks(node.id).map((d) => d.id));
+  return Object.values(KS.cards).filter((c) => ids.has(c.deckId) && !c.suspended && (!tag || (c.tags ?? []).includes(tag)));
+}
+const neuIn = (node, tag) => cardsIn(node, tag).filter((c) => c.state === 'new').length;
+
+function themenTasks(e, date, t) {
+  const out = [];
+  const buch = nodeByPath([...e.path, E_BUCH]);
+  const u = E_EINHEITEN.find((x) => x.date === date);
+  if (u) {
+    out.push({ id: `${date}:e:E-lesen`, cat: 'lesen', min: u.min, text: `Lies heute Kap. ${u.kap} (${u.abschnitte}, S. ${u.seiten}) zum Thema „${u.thema}“`, detail: `Rief, Schramm & Strauß (2021) · ${u.kapTitel}` });
+    const deck = nodeByPath([...e.path, E_BUCH, u.deck]);
+    const n = neuIn(deck, u.tag);
+    out.push({ id: `${date}:e:E-buch`, cat: 'karten', min: round5(Math.max(n, 1) * MIN_NEW), text: `Karten zum Thema: ${n} neue`, detail: `Nur die Karten zu „${u.thema}“`, href: deck ? studyTag(deck.id, u.tag) : undefined, button: 'Lernen' });
+    for (const f of u.folien) {
+      const d = nodeByPath(f.split('/'));
+      if (!d) continue;
+      const m = neuIn(d);
+      if (m > 0) out.push({ id: `${date}:e:E-folie-${d.id}`, cat: 'karten', min: round5(Math.min(m, 20) * MIN_NEW), optional: true, text: `Passende Folienkarten: ${d.name}`, detail: `${m} noch neu`, href: studyTag(d.id), button: 'Lernen' });
+    }
+    const sum = nodeByPath([...e.path, E_BUCH, E_ZUSAMMENFASSUNG]);
+    out.push({ id: `${date}:e:E-abend`, cat: 'ueben', min: 10, text: `Abends: Zusammenfassung „${u.thema}“ wiederholen`, detail: 'Erst die Kernpunkte selbst aufsagen, dann umdrehen.', href: sum ? studyTag(sum.id, u.tag) : undefined, button: 'Öffnen' });
+  } else if (new Date(date).getDay() === 0) {
+    const sum = nodeByPath([...e.path, E_BUCH, E_ZUSAMMENFASSUNG]);
+    out.push({ id: `${date}:e:E-woche`, cat: 'ueben', min: 20, text: 'E-Modul: Wochenrückblick', detail: 'Zusammenfassungen der Woche wiederholen und ein Einstiegsthema (5 Min.) laut vortragen.', href: sum ? studyTag(sum.id) : undefined, button: 'Öffnen' });
+  } else if (date > E_EINHEITEN[E_EINHEITEN.length - 1].date) {
+    out.push({ id: `${date}:e:E-ueben`, cat: 'ueben', min: 30, text: 'E-Modul: Einstiegsthema üben und Altprotokoll-Fragen', detail: '5 Minuten frei vortragen, dann Fragen aus den Gedächtnisprotokollen beantworten.', href: buch ? `#/folder/${buch.id}` : undefined, button: 'Karten' });
+  }
+  // Nachholen: frühere Einheiten, deren Buchkarten noch neu sind (nur heute)
+  if (date === t) {
+    for (const v of E_EINHEITEN.filter((x) => x.date < date)) {
+      const deck = nodeByPath([...e.path, E_BUCH, v.deck]);
+      const n = neuIn(deck, v.tag);
+      if (n > 0) out.push({ id: `${date}:e:E-nach-${v.tag}`, cat: 'karten', min: round5(n * MIN_NEW), optional: true, text: `Nachholen: ${v.thema} (Kap. ${v.kap})`, detail: `${n} Karten noch neu · Lesetag war ${shortDate(v.date)}`, href: studyTag(deck.id, v.tag), button: 'Lernen' });
+    }
+  }
+  return out;
+}
 
 export function makeKlausurPlan() {
   const base = makeGenericPlan({ id: 'klausur', name: 'Klausuren Februar', start: START, end: EXAMS.reduce((a, e) => (e.date > a ? e.date : a), START) });
@@ -107,7 +154,11 @@ export function makeKlausurPlan() {
         if (date === t) tasks.push({ id: `${date}:e:${e.id}-fehlt`, cat: 'orga', min: 0, optional: true, text: `${e.short}: noch keine Karten`, detail: `Ordner „${e.path.join(' / ')}“ fehlt noch. Sobald Karten dort liegen, plant die App sie automatisch ein.` });
         continue;
       }
-      if (date < learnEnd(e)) {
+      if (date < learnEnd(e) && e.id === 'E' && E_EINHEITEN.length) {
+        tasks.push(...themenTasks(e, date, t));
+        const due = s ? s.due : 0;
+        if (due > 0) tasks.push({ id: `${date}:e:${e.id}-wdh`, cat: 'karten', min: round5(due * MIN_REVIEW), text: `${e.short}: ${due} Wiederholungen`, href: href(nodeId), button: 'Lernen' });
+      } else if (date < learnEnd(e)) {
         // Zukunft: Schätzung mit dem heutigen Tempo (bis dahin wird ja weitergelernt)
         const n = s ? s.heute : newPerDay(live[e.id].neu, t, e);
         if (n > 0) tasks.push({ id: `${date}:e:${e.id}-neu`, cat: 'karten', min: round5(n * MIN_NEW), text: `${e.short}: ${n} neue Karten`, detail: s ? `${neuOffen} noch neu · ${diffDays(date, learnEnd(e))} Lerntage bis ${shortDate(learnEnd(e))}` : 'Schätzung, wird jeden Tag neu berechnet', href: href(nodeId), button: 'Lernen' });
@@ -129,7 +180,7 @@ export function makeKlausurPlan() {
     const parts = [];
     for (const e of chosen()) {
       const s = snap.exams[e.id];
-      if (!s || !s.total || date >= learnEnd(e)) continue;
+      if (!s || !s.total || date >= learnEnd(e) || (e.id === 'E' && E_EINHEITEN.length)) continue;
       const p = prev?.exams?.[e.id];
       if (!p) {
         parts.push(`${e.short}: ${s.heute} neue Karten pro Tag, ${s.neuOffen} noch neu.`);
