@@ -10,7 +10,7 @@ import { esc } from './ui.js';
 import { S as KS, descendantDecks } from '../store.js';
 
 export const EXAMS = [
-  { id: 'E', name: 'E-Modul (mündlich)', short: 'E-Modul', date: '2027-02-15', path: ['Uni Trier', '3. Semester', 'E-Modul'] },
+  { id: 'E', name: 'E-Modul (mündlich)', short: 'E-Modul', date: '2027-02-15', path: ['Uni Trier', 'E-Modul Prüfung'] },
   { id: 'B1', name: 'Diagnostik (B1)', short: 'Diagnostik', date: '2027-02-16', path: ['Uni Trier', '2. Semester', 'Diagnostik'] },
   { id: 'D1', name: 'Klinische Psychologie (D1)', short: 'Klinische', date: '2027-02-24', path: ['Uni Trier', '2. Semester', 'Klinische Psychologie'] },
 ];
