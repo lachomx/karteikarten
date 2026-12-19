@@ -7,7 +7,7 @@ import { today, addDays, diffDays, longDate, shortDate } from './dates.js';
 import { makeLogic } from './core.js';
 import { makeGenericPlan } from './generic.js';
 import { esc } from './ui.js';
-import { S as KS, descendantDecks } from '../store.js';
+import { S as KS, children, descendantDecks } from '../store.js';
 import { E_EINHEITEN, E_BUCH, E_ZUSAMMENFASSUNG } from './klausur-e.js';
 
 export const EXAMS = [
@@ -67,6 +67,44 @@ function cardsIn(node, tag = null) {
   return Object.values(KS.cards).filter((c) => ids.has(c.deckId) && !c.suspended && (!tag || (c.tags ?? []).includes(tag)));
 }
 const neuIn = (node, tag) => cardsIn(node, tag).filter((c) => c.state === 'new').length;
+
+// D-Klausur nach Themen (seit 19.12.2026, Arons Wunsch): feste Reihenfolge je Teil, D1 läuft passend zu D2 mit
+// (Trauma/DBT-A neben KVT, Tiefenpsychologie neben Psychodynamik, Systemisch neben Systemisch). Erst alle Grundkarten,
+// danach in derselben Reihenfolge die Vertiefung (Unterdeck „Ebene 2“). Decks, die hier fehlen (neue Vorlesungen
+// im Januar), kommen von selbst ans Ende des jeweiligen Durchgangs.
+export const D_THEMEN = {
+  D2: ['01 Einführung', 'Psychotherapieforschung', '04 Kognitive Verhaltenstherapie', '09 Psychodynamische Ansätze', '07 Humanistische Ansätze 1', '08 Humanistische Ansätze 2', '06 Systemische Ansätze', '10 Transtheoretische Ansätze', '05 Ausbildungsforschung', 'Diagnosen', '03 Neuropsychologische Therapie'],
+  D1: ['1. Einführung', '7. PTBS', '9. PTBS – TF-KVT (Simons)', '8. DBT-A', '2. Tiefenpsychologie', '10. EMDR bei Kindern und Jugendlichen', '3. Musiktherapie', '4. Geschlechtsinkongruenz und -dysphorie', '6. Systemische Psychotherapie', '5. Computerspielstörung'],
+};
+const E2 = 'ebene-2';
+/** Alle Themen eines D-Teils in Lernreihenfolge: [{ id, name, stufe, neu, total }] */
+function themenListe(e) {
+  const folder = nodeByPath(e.path);
+  if (!folder) return [];
+  const rang = (n) => {
+    const i = D_THEMEN[e.id].findIndex((x) => x.toLowerCase() === lowerName(n));
+    return i < 0 ? 999 : i;
+  };
+  const decks = children(folder.id).sort((a, b) => rang(a) - rang(b) || a.createdAt - b.createdAt);
+  return [1, 2].flatMap((stufe) =>
+    decks.map((d) => {
+      const cards = cardsIn(d).filter((c) => (c.tags ?? []).includes(E2) === (stufe === 2));
+      return { id: d.id, name: d.name.replace(/^\d+\.?\s+/, ''), stufe, neu: cards.filter((c) => c.state === 'new').length, total: cards.length };
+    })).filter((x) => x.total);
+}
+/** Nimmt ab Karte `skip` die nächsten n neuen Karten, höchstens `max` je Thema (Tageslimit der App je Deck) */
+export function verteile(liste, n, skip = 0, max = Infinity) {
+  const out = [];
+  for (const x of liste) {
+    const weg = Math.min(skip, x.neu);
+    skip -= weg;
+    const k = Math.min(x.neu - weg, n, max);
+    if (k <= 0) continue;
+    n -= k;
+    out.push({ id: x.id, name: x.name, stufe: x.stufe, n: k });
+  }
+  return out;
+}
 
 function themenTasks(e, date, t) {
   const out = [];
@@ -129,12 +167,13 @@ export function makeKlausurPlan() {
     const snap = S.days[date]?.plan;
     const key = chosen().map((e) => e.id).join(',');
     if (date !== today()) return snap ?? null;
-    if (snap && snap.key === key) return snap;
+    if (snap && snap.key === key && Object.keys(snap.exams).every((id) => !D_THEMEN[id] || snap.exams[id].themen)) return snap;
     const live = liveCounts();
     const fresh = { key, exams: {} };
     for (const e of chosen()) {
       const l = live[e.id];
       fresh.exams[e.id] = { neuOffen: l.neu, heute: date < learnEnd(e) ? newPerDay(l.neu, date, e) : 0, due: l.due, total: l.total, node: l.node };
+      if (D_THEMEN[e.id]) fresh.exams[e.id].themen = verteile(themenListe(e), fresh.exams[e.id].heute, 0, KS.settings.newPerDay);
     }
     store.updateDay(date, (d) => (d.plan = fresh));
     return fresh;
@@ -169,7 +208,17 @@ export function makeKlausurPlan() {
       } else if (date < learnEnd(e)) {
         // Zukunft: Schätzung mit dem heutigen Tempo (bis dahin wird ja weitergelernt)
         const n = s ? s.heute : newPerDay(live[e.id].neu, t, e);
-        if (n > 0) tasks.push({ id: `${date}:e:${e.id}-neu`, cat: 'karten', min: round5(n * MIN_NEW), text: `${e.short}: ${n} neue Karten`, detail: s ? `${neuOffen} noch neu · ${diffDays(date, learnEnd(e))} Lerntage bis ${shortDate(learnEnd(e))}` : 'Schätzung, wird jeden Tag neu berechnet', href: href(nodeId), button: 'Lernen' });
+        const rest = s ? `${neuOffen} noch neu · ${diffDays(date, learnEnd(e))} Lerntage bis ${shortDate(learnEnd(e))}` : 'Schätzung, wird jeden Tag neu berechnet';
+        let themen = s?.themen;
+        if (!s && D_THEMEN[e.id]) {
+          // schon heute Gelerntes zählt zum heutigen Anteil
+          const h = S.days[t]?.plan?.exams?.[e.id];
+          const geschafft = h ? Math.max(0, h.neuOffen - live[e.id].neu) : 0;
+          themen = verteile(themenListe(e), n, Math.max(0, n * diffDays(t, date) - geschafft), KS.settings.newPerDay);
+        }
+        if (themen) {
+          themen.forEach((x, i) => tasks.push({ id: `${date}:e:${e.id}-neu-${i}`, cat: 'karten', min: round5(x.n * MIN_NEW), text: `${e.short}: ${x.name}${x.stufe === 2 ? ' (Vertiefung)' : ''}, ${x.n} neue Karten`, detail: i ? 'Nächstes Thema' : rest, href: studyTag(x.id, x.stufe === 2 ? E2 : `!${E2}`), button: 'Lernen' }));
+        } else if (n > 0) tasks.push({ id: `${date}:e:${e.id}-neu`, cat: 'karten', min: round5(n * MIN_NEW), text: `${e.short}: ${n} neue Karten`, detail: rest, href: href(nodeId), button: 'Lernen' });
         const due = s ? s.due : 0;
         if (due > 0) tasks.push({ id: `${date}:e:${e.id}-wdh`, cat: 'karten', min: round5(due * MIN_REVIEW), text: `${e.short}: ${due} Wiederholungen`, href: href(nodeId), button: 'Lernen' });
       } else {
@@ -240,7 +289,12 @@ export function makeKlausurPlan() {
           const l = live[e.id];
           return `<tr><td>${esc(e.short)}</td><td>${shortDate(e.date)}</td><td>${l.total ? `${l.total - l.neu} von ${l.total}` : 'noch keine Karten'}</td></tr>`;
         })
-        .join('')}</tbody></table></div></section>`;
+        .join('')}</tbody></table></div></section>` + chosen()
+        .filter((e) => D_THEMEN[e.id] && live[e.id].total)
+        .map((e) => `<section><div class="sec-head"><h2>Reihenfolge ${esc(e.short)}</h2></div><div class="card"><table class="tbl"><thead><tr><th>Thema</th><th>gelernt</th></tr></thead><tbody>${themenListe(e)
+          .map((x, i) => `<tr><td>${i + 1}. ${esc(x.name)}${x.stufe === 2 ? ' (Vertiefung)' : ''}</td><td>${x.total - x.neu} von ${x.total}</td></tr>`)
+          .join('')}</tbody></table></div></section>`)
+        .join('');
     },
     settingsHtml: () => `<div class="set-row"><span>Fächer<small>Welche Prüfungen der Plan einplant</small></span></div>${fachToggles().replaceAll('data-action="fach"', 'data-plan-action data-action="fach"')}`,
     async onAction(action, el) {

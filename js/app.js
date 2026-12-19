@@ -17,7 +17,8 @@ const go = (hash) => (location.hash = hash);
 
 // ================= Zählungen =================
 const ALL = '__all'; // Lernen über alle Decks (z. B. nach Tag)
-const hasTag = (card, tag) => !tag || (card.tags ?? []).includes(tag);
+/** Tag-Filter; „!tag“ heißt: alle Karten ohne diesen Tag */
+const hasTag = (card, tag) => !tag || (tag[0] === '!' ? !(card.tags ?? []).includes(tag.slice(1)) : (card.tags ?? []).includes(tag));
 
 /** Zählung nur der Karten, die direkt in diesem Deck liegen (ohne Unterdecks); bekannte (ausgesetzte) Karten sind nie fällig.
  *  Mit tag zählen nur Karten mit diesem Tag. */
@@ -1014,7 +1015,7 @@ function viewStudy(deckId, tag = null) {
   const top = `
     <header class="topbar study-top">
       <a class="icon-btn" href="${exitHref}" data-exit aria-label="Beenden">${icon.close}</a>
-      <span class="counter">${tag ? `<span class="tag-inline">#${esc(tag)}</span>` : ''}<b>${session.done}</b>/${session.total}</span>
+      <span class="counter">${tag && tag[0] !== '!' ? `<span class="tag-inline">#${esc(tag)}</span>` : ''}<b>${session.done}</b>/${session.total}</span>
       <button class="icon-btn" data-menu aria-label="Menü" ${card ? '' : 'disabled'}>${icon.more}</button>
     </header>
     <div class="study-progress"><span style="width:${pct}%"></span></div>`;
