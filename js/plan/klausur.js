@@ -13,12 +13,20 @@ import { E_EINHEITEN, E_BUCH, E_ZUSAMMENFASSUNG } from './klausur-e.js';
 export const EXAMS = [
   { id: 'E', name: 'E-Modul (mündlich)', short: 'E-Modul', date: '2027-02-15', path: ['Uni Trier', 'E-Modul Prüfung'] },
   { id: 'B1', name: 'Diagnostik (B1)', short: 'Diagnostik', date: '2027-02-16', path: ['Uni Trier', '2. Semester', 'Diagnostik'] },
-  { id: 'D1', name: 'Klinische Psychologie (D1)', short: 'Klinische', date: '2027-02-24', path: ['Uni Trier', '2. Semester', 'Klinische Psychologie'] },
+  // D1 und D2 sind eine gemeinsame Klausur (Vorlesung über zwei Semester), daher gleicher Tag und halbe Übungszeit je Teil
+  { id: 'D2', name: 'Konzepte der Psychotherapie (D2)', short: 'Konzepte (D2)', date: '2027-02-24', ueben: 30, path: ['Uni Trier', '3. Semester', 'Konzepte der Psychotherapie'] },
+  { id: 'D1', name: 'Klinische Psychologie (D1)', short: 'Klinische (D1)', date: '2027-02-24', ueben: 30, path: ['Uni Trier', '2. Semester', 'Klinische Psychologie'] },
 ];
 const START = '2026-12-18';
 const REVIEW_DAYS = 7; // letzte Woche vor der Prüfung: keine neuen Karten mehr
 const MIN_NEW = 1; // Minuten je neuer Karte (mit Lernschritten)
 const MIN_REVIEW = 0.25; // Minuten je fälliger Wiederholung
+
+/** Gewählte Fächer. Auswahlen von vor D2 (19.12.2026) kennen D2 nicht: dort gehört D2 zu D1, bis Aron neu wählt. */
+export function chosenIds({ faecher, faecherMitD2 }) {
+  if (!faecher) return EXAMS.map((e) => e.id);
+  return faecher.includes('D1') && !faecherMitD2 ? [...faecher, 'D2'] : faecher;
+}
 
 const lowerName = (n) => n.name.trim().toLowerCase();
 /** Ordner über seinen Pfad finden („Diagnostik“ gibt es mehrmals, daher nicht nur über den Namen) */
@@ -98,7 +106,7 @@ export function makeKlausurPlan() {
   const base = makeGenericPlan({ id: 'klausur', name: 'Klausuren Februar', start: START, end: EXAMS.reduce((a, e) => (e.date > a ? e.date : a), START) });
   const store = base.store;
   const S = store.S;
-  const chosen = () => EXAMS.filter((e) => (S.settings.faecher ?? EXAMS.map((x) => x.id)).includes(e.id));
+  const chosen = () => EXAMS.filter((e) => chosenIds(S.settings).includes(e.id));
 
   /** Stand je Fach jetzt: offene neue Karten, fällige Wiederholungen */
   function liveCounts() {
@@ -165,7 +173,7 @@ export function makeKlausurPlan() {
         const due = s ? s.due : 0;
         if (due > 0) tasks.push({ id: `${date}:e:${e.id}-wdh`, cat: 'karten', min: round5(due * MIN_REVIEW), text: `${e.short}: ${due} Wiederholungen`, href: href(nodeId), button: 'Lernen' });
       } else {
-        tasks.push({ id: `${date}:e:${e.id}-wdh`, cat: 'ueben', min: 60, text: `${e.short}: Wiederholen und Altklausur`, detail: `Prüfung am ${shortDate(e.date)} · keine neuen Karten mehr`, href: href(nodeId), button: 'Lernen' });
+        tasks.push({ id: `${date}:e:${e.id}-wdh`, cat: 'ueben', min: e.ueben ?? 60, text: `${e.short}: Wiederholen und Altklausur`, detail: `Prüfung am ${shortDate(e.date)} · keine neuen Karten mehr`, href: href(nodeId), button: 'Lernen' });
       }
     }
     day.evening = tasks;
@@ -240,7 +248,7 @@ export function makeKlausurPlan() {
       const cur = new Set(chosen().map((e) => e.id));
       if (cur.has(el.dataset.fach)) cur.delete(el.dataset.fach);
       else cur.add(el.dataset.fach);
-      store.updateSettings({ faecher: EXAMS.map((e) => e.id).filter((id) => cur.has(id)) });
+      store.updateSettings({ faecher: EXAMS.map((e) => e.id).filter((id) => cur.has(id)), faecherMitD2: true });
       return true;
     },
   };
