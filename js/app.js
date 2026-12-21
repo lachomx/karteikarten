@@ -11,6 +11,7 @@ import { dailyCfg, defaultCfg, saveCfg, runDaily, rateFor, tagFor, planRatesFor,
 import { icon, esc, sanitize, plainText, isEmptyHtml, menu, prompt, confirm, toast, readImage, openSheet, TEXT_COLORS } from './ui.js';
 import { initPlan, renderPlan, planProgressHtml, planSettingsHtml, bindPlanSettings } from './plan/view.js';
 import { viewShadowing } from './shadowing.js';
+import { viewPodcast, podcastSub } from './podcast.js';
 
 const app = document.getElementById('app');
 const go = (hash) => (location.hash = hash);
@@ -332,7 +333,7 @@ function treeRow(n, depth) {
   const kids = children(n.id);
   const c = nodeCounts(n.id);
   const isOpen = expanded.has(n.id);
-  const toggle = kids.length
+  const toggle = kids.length || n.podcast?.length
     ? `<button class="tree-toggle" data-toggle="${n.id}" aria-label="Ein-/Ausklappen">${isOpen ? icon.minus : icon.plus}</button>`
     : `<span class="tree-spacer"></span>`;
   const progress = depth === 0 && c.total
@@ -346,7 +347,7 @@ function treeRow(n, depth) {
           ${progress}
         </a>
       </div>
-      ${kids.length && isOpen ? `<div class="tree-children">${kids.map((k) => treeRow(k, depth + 1)).join('')}</div>` : ''}
+      ${(kids.length || n.podcast?.length) && isOpen ? `<div class="tree-children">${kids.map((k) => treeRow(k, depth + 1)).join('')}${n.podcast?.length ? `<div class="tree-node"><div class="tree-row"><span class="tree-spacer"></span><a class="tree-link" href="#/podcast/${n.id}"><span class="row-title">Podcast</span><span class="row-sub">${podcastSub(n)}</span></a></div></div>` : ''}</div>` : ''}
     </div>`;
 }
 
@@ -437,7 +438,8 @@ function viewDeck(id) {
       </div>
       ${subs.length
         ? `<div class="stack sub-decks">${subs.map((n) => `<a class="row-card" href="#/deck/${n.id}">${nodeIcon(n)}<span class="row-main"><span class="row-title">${esc(n.name)}</span><span class="row-sub">${subLabel(nodeCounts(n.id))}</span></span><span class="chev">${icon.chevron}</span></a>`).join('')}</div>`
-        : '<p class="muted small sub-hint">Teile das Deck auf, z. B. in ein Unterdeck pro Vorlesung. Hier lernst du dann alle Karten zusammen.</p>'}
+        : d.podcast?.length ? '' : '<p class="muted small sub-hint">Teile das Deck auf, z. B. in ein Unterdeck pro Vorlesung. Hier lernst du dann alle Karten zusammen.</p>'}
+      ${d.podcast?.length ? `<a class="row-card pod-link" href="#/podcast/${id}"><span class="node-icon c-blue">${icon.speaker}</span><span class="row-main"><span class="row-title">Podcast</span><span class="row-sub">${podcastSub(d)}</span></span><span class="chev">${icon.chevron}</span></a>` : ''}
 
       <div class="deck-head">
         <h3>${tag ? `Karten mit #${esc(tag)}` : 'Karten im Deck'} (${c.total})</h3>
@@ -1978,6 +1980,7 @@ function render() {
   else if (view === 'daily') viewDaily();
   else if (view === 'recap') viewRecap();
   else if (view === 'vorlesen') viewReadAloud();
+  else if (view === 'podcast') viewPodcast(app, id);
   else if (view === 'shadowing') viewShadowing(app, parts, tabbar);
   else viewHome();
   if (route !== lastRoute) {

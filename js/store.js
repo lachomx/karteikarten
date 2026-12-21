@@ -242,9 +242,9 @@ export const getAudio = (id) => audioReq('readonly', (st) => st.get(id));
 export const putAudio = (id, blob) => audioReq('readwrite', (st) => st.put(blob, id));
 export const deleteAudio = (id) => audioReq('readwrite', (st) => st.delete(id));
 
-/** Aufnahmen entfernen, die zu keiner Karte mehr gehören (gelöscht oder auf einem anderen Gerät ersetzt) */
+/** Aufnahmen entfernen, die zu keiner Karte und keiner Podcast-Folge mehr gehören (gelöscht oder auf einem anderen Gerät ersetzt) */
 async function cleanupAudio() {
-  const used = new Set(Object.values(S.cards).map((c) => c.audio?.id).filter(Boolean));
+  const used = new Set([...Object.values(S.cards).map((c) => c.audio?.id), ...Object.values(S.nodes).flatMap((n) => (n.podcast ?? []).map((e) => e.id))].filter(Boolean));
   const keys = await audioReq('readonly', (st) => st.getAllKeys());
   for (const k of keys) if (!used.has(k)) await deleteAudio(k);
 }
